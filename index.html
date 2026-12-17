@@ -6,81 +6,79 @@
 <title>賓果／大樂透／539 選號參考系統</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#f4f6f9;color:#1e293b;font-family:"Microsoft JhengHei","PingFang TC",system-ui,sans-serif;line-height:1.6}
-.wrap{max-width:520px;margin:0 auto;padding:20px 16px 40px}
-header{text-align:center;margin:8px 0 20px}
-h1{font-size:22px;margin:0;letter-spacing:.05em;font-weight:700}
-.sub{font-size:12px;color:#94a3b8;margin-top:4px;letter-spacing:.05em}
-.card{background:#fff;border:1px solid #e5e9f0;border-radius:10px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,23,42,.04)}
-.step{font-size:13px;font-weight:700;color:#64748b;margin-bottom:10px;letter-spacing:.08em}
-.games{display:flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}
-.games button{flex:1;padding:13px 4px;font-size:16px;background:#fff;color:#475569;border:0;border-right:1px solid #cbd5e1;cursor:pointer;font-family:inherit}
+body{margin:0;background:#dbeafe;color:#1f2937;font-family:"Microsoft JhengHei","PingFang TC",sans-serif;line-height:1.6}
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px 36px}
+header{margin:4px 0 14px;padding-bottom:8px;border-bottom:2px solid #1e3a8a}
+h1{font-size:21px;margin:0;font-weight:700;color:#1e3a8a}
+.sub{font-size:12px;color:#475569;margin-top:2px}
+.card{background:#fff;border:1px solid #93b4e0;border-radius:3px;padding:14px;margin-bottom:12px}
+.step{font-size:15px;font-weight:700;color:#1e3a8a;margin-bottom:8px}
+.games{display:flex;border:1px solid #1e3a8a}
+.games button{flex:1;padding:11px 4px;font-size:16px;background:#fff;color:#1e3a8a;border:0;border-right:1px solid #1e3a8a;cursor:pointer;font-family:inherit}
 .games button:last-child{border-right:0}
-.games button.on{background:#1e293b;color:#fff;font-weight:700}
-.opts{display:flex;gap:14px 18px;flex-wrap:wrap;margin-top:14px}
-.opts label{font-size:14px;color:#475569;display:flex;align-items:center;gap:8px}
-select{font-size:16px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#1e293b;font-family:inherit}
-.hd{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;font-size:13px;font-weight:700;color:#64748b;letter-spacing:.08em}
-.hd span button{font-size:12px;background:none;border:0;color:#2563eb;cursor:pointer;padding:0 4px;font-family:inherit}
-.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.presets button{font-size:12px;padding:5px 10px;background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;border-radius:14px;cursor:pointer;font-family:inherit}
-.presets button:hover{background:#e2e8f0}
-.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mth{display:flex;gap:8px;align-items:flex-start;border:1px solid #e5e9f0;border-radius:8px;padding:9px 10px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s}
-.mth:has(input:checked){border-color:#1e293b;background:#f8fafc}
-.mth input{margin-top:4px;accent-color:#1e293b}
-.mth b{display:block;font-size:14px}
-.mth small{display:block;font-size:11px;color:#94a3b8;line-height:1.4;margin-top:1px}
-.combo{display:flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}
-.combo button{flex:1;padding:10px 6px;font-size:14px;background:#fff;color:#475569;border:0;border-right:1px solid #cbd5e1;cursor:pointer;font-family:inherit}
+.games button.on{background:#1e3a8a;color:#fff}
+.opts{display:flex;gap:10px 16px;flex-wrap:wrap;margin-top:12px}
+.opts label{font-size:14px;color:#334155;display:flex;align-items:center;gap:6px}
+select{font-size:15px;padding:5px 8px;border:1px solid #94a3b8;border-radius:2px;background:#fff;color:#1f2937;font-family:inherit}
+.hd{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;font-size:14px;font-weight:700;color:#1f2937}
+.hd span button{font-size:13px;background:none;border:0;color:#1d4ed8;cursor:pointer;padding:0 4px;font-family:inherit;text-decoration:underline}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.presets button{font-size:13px;padding:4px 10px;background:#eff6ff;color:#1e3a8a;border:1px solid #93b4e0;border-radius:2px;cursor:pointer;font-family:inherit}
+.presets button:hover{background:#dbeafe}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mth{display:flex;gap:6px;align-items:flex-start;border:1px solid #cbd5e1;border-radius:2px;padding:7px 8px;cursor:pointer;background:#fff}
+.mth:has(input:checked){border-color:#1e3a8a;background:#eff6ff}
+.mth input{margin-top:4px;accent-color:#1e3a8a}
+.mth b{display:block;font-size:14px;font-weight:700}
+.mth small{display:block;font-size:12px;color:#64748b;line-height:1.4}
+.combo{display:flex;border:1px solid #1e3a8a}
+.combo button{flex:1;padding:8px 6px;font-size:14px;background:#fff;color:#1e3a8a;border:0;border-right:1px solid #1e3a8a;cursor:pointer;font-family:inherit}
 .combo button:last-child{border-right:0}
-.combo button.on{background:#1e293b;color:#fff;font-weight:700}
-.hint{font-size:12px;color:#64748b;margin-top:6px;line-height:1.6}
-.warnh{font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:6px 8px;margin-top:8px;display:none}
-#go{width:100%;padding:16px;font-size:18px;font-weight:700;letter-spacing:.1em;background:#1e293b;color:#fff;border:0;border-radius:8px;cursor:pointer;font-family:inherit}
-#go:hover{background:#334155}
+.combo button.on{background:#1e3a8a;color:#fff}
+.hint{font-size:13px;color:#475569;margin-top:6px}
+.warnh{font-size:13px;color:#7c2d12;background:#fef3c7;border:1px solid #f59e0b;border-radius:2px;padding:6px 8px;margin-top:8px;display:none}
+#go{width:100%;padding:13px;font-size:18px;background:#1e3a8a;color:#fff;border:0;border-radius:2px;cursor:pointer;font-family:inherit}
+#go:hover{background:#1e40af}
 #go:disabled{opacity:.6;cursor:wait}
-#msg{font-size:13px;color:#64748b;margin-top:10px;min-height:20px;text-align:center}
-#out{animation:fade .35s ease}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.chips{display:flex;gap:10px;margin-bottom:6px}
-.chip{flex:1;background:#f8fafc;border:1px solid #e5e9f0;border-radius:8px;padding:10px 12px;min-width:0}
-.chip span{display:block;font-size:12px;color:#94a3b8}
-.chip b{display:block;font-size:19px;color:#1e293b;margin:2px 0}
+#msg{font-size:13px;color:#475569;margin-top:8px;min-height:20px}
+.chips{display:flex;gap:8px;margin-bottom:4px}
+.chip{flex:1;border:1px solid #cbd5e1;border-radius:2px;padding:8px 10px;min-width:0;background:#f8fafc}
+.chip span{display:block;font-size:12px;color:#64748b}
+.chip b{display:block;font-size:18px;color:#1f2937}
 .chip small{display:block;font-size:12px;color:#64748b;line-height:1.4}
-.sec{font-size:12px;font-weight:700;color:#64748b;letter-spacing:.08em;margin:18px 0 4px}
-.set{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid #eef1f5}
-.tag{flex:none;width:46px;text-align:center;font-size:12px;padding:3px 0;border-radius:4px;background:#f1f5f9;color:#64748b;margin-top:7px}
-.first .tag{background:#fee2e2;color:#b91c1c;font-weight:700}
-.balls{display:flex;flex-wrap:wrap;gap:6px}
-.ball{width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid #1e293b;color:#1e293b;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.sec{font-size:14px;font-weight:700;color:#1e3a8a;margin:16px 0 4px;padding-bottom:3px;border-bottom:1px solid #cbd5e1}
+.set{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #e2e8f0}
+.tag{flex:none;width:44px;text-align:center;font-size:13px;padding:2px 0;border:1px solid #94a3b8;color:#475569;margin-top:6px}
+.first .tag{border-color:#b91c1c;color:#b91c1c;font-weight:700}
+.balls{display:flex;flex-wrap:wrap;gap:5px}
+.ball{width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid #1e3a8a;color:#1e3a8a;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
 .first .ball{background:#b91c1c;border-color:#b91c1c;color:#fff}
-.ball.star{background:#f59e0b;border-color:#f59e0b;color:#fff}
-.cap{font-size:12px;color:#94a3b8;margin-top:4px}
-.odds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.odds div{background:#f8fafc;border:1px solid #e5e9f0;border-radius:8px;padding:10px 8px;text-align:center}
-.odds span{display:block;font-size:11px;color:#94a3b8}
-.odds b{display:block;font-size:17px;margin-top:2px}
-.oddsnote{font-size:12px;color:#64748b;margin-top:8px;line-height:1.7}
-#copy{margin-top:12px;width:100%;padding:12px;font-size:15px;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;font-family:inherit}
-#copy:hover{background:#f8fafc}
-.info{font-size:12px;color:#64748b;margin-top:14px;line-height:1.8;border-top:1px solid #eef1f5;padding-top:12px}
-.tip{font-size:13px;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;padding:8px 10px;margin-top:12px}
-details{margin-top:10px;font-size:13px;color:#475569}
-summary{cursor:pointer;color:#1e293b;padding:6px 0}
-.wl{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 12px;font-variant-numeric:tabular-nums;font-size:13px;margin-top:6px}
-.note{font-size:12px;color:#94a3b8;text-align:center;margin-top:18px;line-height:1.7}
+.ball.star{background:#d97706;border-color:#d97706;color:#fff}
+.cap{font-size:12px;color:#64748b;margin-top:3px}
+.odds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.odds div{border:1px solid #cbd5e1;border-radius:2px;padding:8px 6px;text-align:center;background:#f8fafc}
+.odds span{display:block;font-size:12px;color:#64748b}
+.odds b{display:block;font-size:17px}
+.oddsnote{font-size:13px;color:#475569;margin-top:6px}
+#copy{margin-top:10px;width:100%;padding:10px;font-size:15px;background:#fff;color:#1e3a8a;border:1px solid #1e3a8a;border-radius:2px;cursor:pointer;font-family:inherit}
+#copy:hover{background:#eff6ff}
+.info{font-size:13px;color:#475569;margin-top:12px;border-top:1px solid #e2e8f0;padding-top:8px}
+.tip{font-size:13px;color:#334155;background:#eff6ff;border-left:3px solid #1e3a8a;padding:6px 10px;margin-top:10px}
+details{margin-top:8px;font-size:13px;color:#334155}
+summary{cursor:pointer;color:#1e3a8a;padding:4px 0}
+.wl{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 12px;font-variant-numeric:tabular-nums;font-size:13px;margin-top:4px}
+.note{font-size:12px;color:#475569;margin-top:14px}
 .err{color:#b91c1c}
-@media(max-width:400px){.mgrid{grid-template-columns:1fr}.odds b{font-size:15px}.ball{width:34px;height:34px;font-size:14px}.tag{width:40px}}
+@media(max-width:400px){.mgrid{grid-template-columns:1fr}.odds b{font-size:15px}.ball{width:33px;height:33px;font-size:14px}.tag{width:40px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>選號參考系統</h1>
-<div class="sub">資料來源：台灣彩券官方開獎紀錄</div></header>
+<header><h1>賓果／大樂透／539 選號參考</h1>
+<div class="sub">開獎資料來源：台灣彩券官方網站</div></header>
 
 <div class="card">
-<div class="step">STEP 1　選擇遊戲</div>
+<div class="step">1. 選擇遊戲</div>
 <div class="games" id="games"></div>
 <div class="opts">
 <label id="starsBox">賓果玩幾星 <select id="stars"></select></label>
@@ -90,7 +88,7 @@ summary{cursor:pointer;color:#1e293b;padding:6px 0}
 </div>
 
 <div class="card">
-<div class="step">STEP 2　設定參考期數與玩法</div>
+<div class="step">2. 設定參考期數與玩法</div>
 <div class="opts" style="margin-top:0">
 <label>參考期數 <select id="periods"></select></label>
 <label id="setsBox">推薦組數 <select id="sets"></select></label>
@@ -107,14 +105,14 @@ summary{cursor:pointer;color:#1e293b;padding:6px 0}
 </div>
 
 <div class="card">
-<div class="step">STEP 3　產生推薦</div>
+<div class="step">3. 產生推薦號碼</div>
 <button id="go">幫我選號</button>
 <div id="msg"></div>
 </div>
 
 <div class="card" id="out" style="display:none"></div>
 
-<div class="note">開獎是隨機的，每一期都獨立，沒有任何方法能保證中獎。<br>這裡只是依過去開獎紀錄整理出的參考，請理性遊玩。</div>
+<div class="note">注意：每期開獎都是隨機的，沒有任何方法能保證中獎，以上僅供參考，請量力而為。</div>
 </div>
 
 <script>
