@@ -5,54 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>賓果／大樂透／539 選號參考系統</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f1f5f9;color:#0f172a;font-family:"Microsoft JhengHei",system-ui,sans-serif;line-height:1.6}
-.wrap{max-width:560px;margin:0 auto;padding:16px}
-h1{font-size:20px;margin:6px 0 2px}
-.sub{font-size:13px;color:#64748b;margin-bottom:14px}
-.card{background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:16px;margin-bottom:12px}
-.step{font-size:14px;font-weight:700;margin-bottom:8px}
-.games{display:flex;gap:8px}
-.games button{flex:1;padding:14px 4px;font-size:17px;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:4px;cursor:pointer}
-.games button.on{background:#334155;color:#fff;border-color:#334155}
-select{font-size:17px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:3px;background:#fff}
-#go{width:100%;padding:16px;font-size:19px;background:#334155;color:#fff;border:0;border-radius:4px;cursor:pointer}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f4f6f9;color:#1e293b;font-family:"Microsoft JhengHei","PingFang TC",system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+header{text-align:center;margin:8px 0 20px}
+h1{font-size:22px;margin:0;letter-spacing:.05em;font-weight:700}
+.sub{font-size:12px;color:#94a3b8;margin-top:4px;letter-spacing:.05em}
+.card{background:#fff;border:1px solid #e5e9f0;border-radius:10px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+.step{font-size:13px;font-weight:700;color:#64748b;margin-bottom:10px;letter-spacing:.08em}
+.games{display:flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}
+.games button{flex:1;padding:13px 4px;font-size:16px;background:#fff;color:#475569;border:0;border-right:1px solid #cbd5e1;cursor:pointer;font-family:inherit;transition:background .15s}
+.games button:last-child{border-right:0}
+.games button.on{background:#1e293b;color:#fff;font-weight:700}
+.opts{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
+.opts label{font-size:14px;color:#475569;display:flex;align-items:center;gap:8px}
+select{font-size:16px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#1e293b;font-family:inherit}
+#go{width:100%;padding:16px;font-size:18px;font-weight:700;letter-spacing:.1em;background:#1e293b;color:#fff;border:0;border-radius:8px;cursor:pointer;font-family:inherit;transition:background .15s}
+#go:hover{background:#334155}
 #go:disabled{opacity:.6;cursor:wait}
-#msg{font-size:14px;color:#64748b;margin-top:8px;min-height:20px}
-.big{font-size:15px;margin-bottom:10px}
-.big b{font-size:18px}
-.set{padding:10px 0;border-top:1px solid #e2e8f0}
-.lbl{font-size:13px;color:#64748b;margin-bottom:4px}
+#msg{font-size:13px;color:#64748b;margin-top:10px;min-height:20px;text-align:center}
+#out{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chips{display:flex;gap:10px;margin-bottom:6px}
+.chip{flex:1;background:#f8fafc;border:1px solid #e5e9f0;border-radius:8px;padding:10px 12px}
+.chip span{display:block;font-size:12px;color:#94a3b8}
+.chip b{display:block;font-size:19px;color:#1e293b;margin:2px 0}
+.chip small{display:block;font-size:12px;color:#64748b;line-height:1.4}
+.set{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eef1f5}
+.set:last-of-type{border-bottom:0}
+.tag{flex:none;width:46px;text-align:center;font-size:12px;padding:3px 0;border-radius:4px;background:#f1f5f9;color:#64748b}
+.first .tag{background:#fee2e2;color:#b91c1c;font-weight:700}
 .balls{display:flex;flex-wrap:wrap;gap:6px}
-.ball{width:40px;height:40px;border-radius:50%;background:#334155;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
-#copy{margin-top:12px;width:100%;padding:12px;font-size:16px;background:#fff;color:#334155;border:1px solid #334155;border-radius:4px;cursor:pointer}
-.info{font-size:13px;color:#475569;margin-top:10px;line-height:1.7}
-.first .ball{background:#b91c1c}
-.note{font-size:13px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:4px;margin-top:10px}
+.ball{width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid #1e293b;color:#1e293b;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.first .ball{background:#b91c1c;border-color:#b91c1c;color:#fff}
+#copy{margin-top:10px;width:100%;padding:12px;font-size:15px;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;font-family:inherit}
+#copy:hover{background:#f8fafc}
+.info{font-size:12px;color:#64748b;margin-top:14px;line-height:1.8;border-top:1px solid #eef1f5;padding-top:12px}
+.tip{font-size:13px;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;padding:8px 10px;margin-top:12px}
+.note{font-size:12px;color:#94a3b8;text-align:center;margin-top:18px;line-height:1.7}
 .err{color:#b91c1c}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>選號參考系統</h1>
-<div class="sub">資料來源：台灣彩券官方開獎紀錄</div>
+<header><h1>選號參考系統</h1>
+<div class="sub">資料來源：台灣彩券官方開獎紀錄</div></header>
 
 <div class="card">
-<div class="step">① 選擇遊戲</div>
+<div class="step">STEP 1　選擇遊戲</div>
 <div class="games" id="games"></div>
-<div id="starsBox" style="margin-top:12px"><span style="font-size:14px">賓果要玩幾星？</span> <select id="stars"></select></div>
-<div style="margin-top:12px"><span style="font-size:14px">要幾組推薦？</span> <select id="sets"></select></div>
+<div class="opts"><label id="starsBox">賓果玩幾星 <select id="stars"></select></label><label>推薦組數 <select id="sets"></select></label></div>
 </div>
 
 <div class="card">
-<div class="step">② 產生推薦</div>
+<div class="step">STEP 2　產生推薦</div>
 <button id="go">幫我選號</button>
 <div id="msg"></div>
 </div>
 
 <div class="card" id="out" style="display:none"></div>
 
-<div class="note">開獎是隨機的，每一期都獨立，沒有任何方法能保證中獎。這裡只是依過去開獎紀錄整理出的參考，請理性遊玩。</div>
+<div class="note">開獎是隨機的，每一期都獨立，沒有任何方法能保證中獎。<br>這裡只是依過去開獎紀錄整理出的參考，請理性遊玩。</div>
 </div>
 
 <script>
@@ -73,7 +86,7 @@ function fillTo(res,k,pool){const s=new Set(res);for(const n of shuffle(pool)){i
 function calcStats(list){
   const freq=new Array(R+1).fill(0);
   list.forEach(d=>d.nums.forEach(n=>freq[n]++));
-  return {freq,byFreq:ALL.slice().sort((a,b)=>freq[b]-freq[a]||a-b)};
+  return {freq,last:list.length?list[0].nums:[],byFreq:ALL.slice().sort((a,b)=>freq[b]-freq[a]||a-b)};
 }
 // 四種選號方式
 const METHODS=[
@@ -83,6 +96,10 @@ const METHODS=[
   pick:(s,k)=>{const q=Math.round(R/4);const mid=s.byFreq.slice(q,R-q);return fillTo(sample(mid,k),k,mid)}},
  {name:"熱冷搭配",how:"一半挑熱門號、一半挑冷門號",
   pick:(s,k)=>{const q=Math.round(R/4);const hot=s.byFreq.slice(0,q),cold=s.byFreq.slice(R-q);const a=Math.ceil(k/2);const r=sample(hot,a);return fillTo(r.concat(sample(cold.filter(n=>!r.includes(n)),k-a)),k,ALL)}},
+ {name:"連莊號",how:"上一期開出的號碼，挑一半再選，其餘隨機",single:true,
+  pick:(s,k)=>{const r=Math.max(1,Math.round(k/2));return fillTo(sample(s.last,Math.min(r,s.last.length)),k,ALL)}},
+ {name:"鄰號",how:"挑上一期開出號碼的前後一號",single:true,
+  pick:(s,k)=>{const L=new Set(s.last),pool=new Set();s.last.forEach(n=>{[n-1,n+1].forEach(x=>{if(x>=1&&x<=R&&!L.has(x))pool.add(x)})});const p=[...pool];return fillTo(sample(p,k),k,p)}},
  {name:"依出現次數加權",how:"出現越多次的號碼，被挑中的機會越大",
   pick:(s,k)=>{const res=[];const w=ALL.map(n=>s.freq[n]+1);while(res.length<k){const tot=w.reduce((a,b,i)=>a+(res.includes(i+1)?0:b),0);let r=Math.random()*tot;for(let i=0;i<R;i++){if(res.includes(i+1))continue;r-=w[i];if(r<=0){res.push(i+1);break}}}return res}}
 ];
@@ -153,9 +170,9 @@ function copyText(){
 /* 評估：用歷史資料比較「方式 × 參考期數」，挑表現最好的 */
 function evaluate(draws,k){
   let best=null;
-  for(const L of G.windows){
-    const n=Math.min(G.N,draws.length-L-1);if(n<20)continue;
-    for(const m of METHODS){
+  for(const m of METHODS){
+    for(const L of (m.single?[1]:G.windows)){
+      const n=Math.min(G.N,draws.length-L-1);if(n<20)continue;
       const reps=m.det?1:6;let sum=0,cnt=0;
       for(let r=0;r<reps;r++)for(let t=0;t<n;t++){
         const s=calcStats(draws.slice(t+1,t+1+L));
@@ -181,19 +198,19 @@ async function run(){
     let best=evalCache[ck];
     if(!best){best=evaluate(draws,k);if(best)evalCache[ck]=best}
     if(!best)throw new Error("開獎資料太少，無法分析");
-    const s=calcStats(draws.slice(0,best.L));
+    const s=calcStats(draws.slice(0,best.L));const single=!!best.m.single;
     const sets=[],seen=new Set();
     for(let i=0,tries=0;sets.length<nSets&&tries<60;i++,tries++){
       const t=best.m.pick(s,k,i).slice(0,k).sort((a,b)=>a-b);
       if(!seen.has(t.join())){seen.add(t.join());sets.push(t)}
     }
-    let h=`<div class="big">建議參考最近 <b>${best.L} 期</b>（${G.unit(best.L)}）</div>`;
-    h+=`<div class="lbl">選號方式：${best.m.name}（${best.m.how}）</div>`;
+    let h=`<div class="chips"><div class="chip"><span>建議參考期數</span><b>${single?"上一期":best.L+" 期"}</b><small>${single?"第 "+draws[0].term+" 期開出的號碼":G.unit(best.L)}</small></div><div class="chip"><span>選號方式</span><b>${best.m.name}</b><small>${best.m.how}</small></div></div>`;
     sets.forEach((t,i)=>{
-      h+=`<div class="set ${i===0?"first":""}"><div class="lbl">${i===0?"首選":"備選 "+i}</div><div class="balls">${t.map(x=>`<span class="ball">${pad(x)}</span>`).join("")}</div></div>`;
+      h+=`<div class="set ${i===0?"first":""}"><span class="tag">${i===0?"首選":"備選"+i}</span><div class="balls">${t.map(x=>`<span class="ball">${pad(x)}</span>`).join("")}</div></div>`;
     });
     h+=`<button id="copy">複製號碼</button>`;
-    h+=`<div class="info">資料更新至第 ${draws[0].term} 期（${clock(new Date())} 讀取）<br>下一期開獎：${nextDraw()}（實際以官方公告為準）<br>推薦是依過去歷史表現挑的，資料沒更新前重按，結果的方式與期數不會變，號碼可能不同。</div>`;
+    h+=`<div class="info">資料更新至第 ${draws[0].term} 期（${clock(new Date())} 讀取）<br>下一期開獎：${nextDraw()}（實際以官方公告為準）<br>推薦是依過去歷史表現挑的，資料沒更新前重按，方式與期數不會變，號碼可能不同。</div>`;
+    if(key==="lotto")h+=`<div class="tip">小技巧：大樂透獎金由中獎者平分，少選生日常用的 1～31 號，萬一中獎比較不會被分掉。這不會提高中獎機率。</div>`;
     lastText=sets.map((t,i)=>(i===0?"首選 ":"備選"+i+" ")+t.map(pad).join(" ")).join("\n");
     $("out").innerHTML=h;$("out").style.display="block";
     $("msg").textContent="完成，想換號碼可以再按一次。";
@@ -207,7 +224,7 @@ async function run(){
 function setGame(k){
   key=k;G=GAMES[k];R=G.R;D=G.D;ALL=Array.from({length:R},(_,i)=>i+1);
   document.querySelectorAll("#games button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
-  $("starsBox").style.display=k==="bingo"?"block":"none";
+  $("starsBox").style.display=k==="bingo"?"flex":"none";
   $("out").style.display="none";$("msg").textContent="";
 }
 $("games").innerHTML=Object.keys(GAMES).map(k=>`<button data-k="${k}">${GAMES[k].name}</button>`).join("");
