@@ -13,10 +13,10 @@ h1{font-size:20px;margin:6px 0 2px}
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:16px;margin-bottom:12px}
 .step{font-size:14px;font-weight:700;margin-bottom:8px}
 .games{display:flex;gap:8px}
-.games button{flex:1;padding:12px 4px;font-size:16px;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:4px;cursor:pointer}
+.games button{flex:1;padding:14px 4px;font-size:17px;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:4px;cursor:pointer}
 .games button.on{background:#334155;color:#fff;border-color:#334155}
-select{font-size:16px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:3px;background:#fff}
-#go{width:100%;padding:14px;font-size:18px;background:#334155;color:#fff;border:0;border-radius:4px;cursor:pointer}
+select{font-size:17px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:3px;background:#fff}
+#go{width:100%;padding:16px;font-size:19px;background:#334155;color:#fff;border:0;border-radius:4px;cursor:pointer}
 #go:disabled{opacity:.6;cursor:wait}
 #msg{font-size:14px;color:#64748b;margin-top:8px;min-height:20px}
 .big{font-size:15px;margin-bottom:10px}
@@ -24,7 +24,9 @@ select{font-size:16px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:3px
 .set{padding:10px 0;border-top:1px solid #e2e8f0}
 .lbl{font-size:13px;color:#64748b;margin-bottom:4px}
 .balls{display:flex;flex-wrap:wrap;gap:6px}
-.ball{width:36px;height:36px;border-radius:50%;background:#334155;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.ball{width:40px;height:40px;border-radius:50%;background:#334155;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+#copy{margin-top:12px;width:100%;padding:12px;font-size:16px;background:#fff;color:#334155;border:1px solid #334155;border-radius:4px;cursor:pointer}
+.info{font-size:13px;color:#475569;margin-top:10px;line-height:1.7}
 .first .ball{background:#b91c1c}
 .note{font-size:13px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:4px;margin-top:10px}
 .err{color:#b91c1c}
@@ -39,6 +41,7 @@ select{font-size:16px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:3px
 <div class="step">① 選擇遊戲</div>
 <div class="games" id="games"></div>
 <div id="starsBox" style="margin-top:12px"><span style="font-size:14px">賓果要玩幾星？</span> <select id="stars"></select></div>
+<div style="margin-top:12px"><span style="font-size:14px">要幾組推薦？</span> <select id="sets"></select></div>
 </div>
 
 <div class="card">
@@ -60,7 +63,7 @@ const GAMES={
  d539:{name:"今彩539",R:39,D:5,windows:[30,50,100,200],N:100,k:5,unit:n=>"約 "+Math.round(n/6)+" 週"}
 };
 let key="bingo",G=GAMES.bingo,R=80,D=20,ALL=[];
-const cache={};
+const evalCache={};
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -100,7 +103,6 @@ async function fetchMonth(g,ym){
   return arr.map(x=>({term:x.period,nums:(x.drawNumberSize||[]).slice(0,D).map(Number)})).filter(d=>d.nums.length===D);
 }
 async function load(need){
-  if(cache[key]&&cache[key].length>=need)return cache[key];
   const draws=[],d=new Date();
   if(key==="bingo"){
     for(let i=0;i<60&&draws.length<need;i++){
@@ -118,7 +120,34 @@ async function load(need){
   }
   draws.sort((a,b)=>b.term-a.term);
   if(!draws.length)throw new Error("查無開獎資料");
-  return cache[key]=draws;
+  return draws;
+}
+
+let lastText="";
+const pad2=n=>String(n).padStart(2,"0");
+function twNow(){const p={};new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",weekday:"short"}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return {y:+p.year,mo:+p.month,d:+p.day,h:+p.hour,mi:+p.minute,wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday)}}
+function clock(){const t=twNow();return pad2(t.h)+":"+pad2(t.mi)}
+function nextDraw(){
+  const t=twNow(),mins=t.h*60+t.mi,WD=["日","一","二","三","四","五","六"];
+  if(key==="bingo"){
+    let m=Math.ceil((mins+1)/5)*5;
+    if(m<425)m=425;
+    if(m>1435)return "明天 07:05";
+    return "約 "+pad2(Math.floor(m/60))+":"+pad2(m%60);
+  }
+  const days=key==="lotto"?[2,5]:[1,2,3,4,5,6];
+  for(let i=0;i<8;i++){
+    const wd=(t.wd+i)%7;
+    if(!days.includes(wd))continue;
+    if(i===0&&mins>=20*60+30)continue;
+    return (i===0?"今天":i===1?"明天":"週"+WD[wd])+" 20:30";
+  }
+  return "—";
+}
+function copyText(){
+  const ok=()=>{$("copy").textContent="已複製"};
+  try{navigator.clipboard.writeText(lastText).then(ok,fallback)}catch(e){fallback()}
+  function fallback(){const ta=document.createElement("textarea");ta.value=lastText;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok()}catch(e){$("copy").textContent="請手動選取複製"}ta.remove()}
 }
 
 /* 評估：用歷史資料比較「方式 × 參考期數」，挑表現最好的 */
@@ -143,28 +172,32 @@ function evaluate(draws,k){
 async function run(){
   $("go").disabled=true;$("out").style.display="none";
   try{
-    const k=key==="bingo"?+$("stars").value:G.k;
+    const k=key==="bingo"?+$("stars").value:G.k,nSets=+$("sets").value||3;
     const need=Math.max(...G.windows)+G.N+1;
     const draws=await load(need);
     $("msg").textContent="正在分析歷史資料…";
     await new Promise(r=>setTimeout(r,30));
-    const best=evaluate(draws,k);
+    const ck=key+"|"+k+"|"+draws[0].term;
+    let best=evalCache[ck];
+    if(!best){best=evaluate(draws,k);if(best)evalCache[ck]=best}
     if(!best)throw new Error("開獎資料太少，無法分析");
     const s=calcStats(draws.slice(0,best.L));
     const sets=[],seen=new Set();
-    for(let i=0,tries=0;sets.length<3&&tries<30;i++,tries++){
+    for(let i=0,tries=0;sets.length<nSets&&tries<60;i++,tries++){
       const t=best.m.pick(s,k,i).slice(0,k).sort((a,b)=>a-b);
       if(!seen.has(t.join())){seen.add(t.join());sets.push(t)}
     }
-    const base=k*D/R;
     let h=`<div class="big">建議參考最近 <b>${best.L} 期</b>（${G.unit(best.L)}）</div>`;
     h+=`<div class="lbl">選號方式：${best.m.name}（${best.m.how}）</div>`;
     sets.forEach((t,i)=>{
       h+=`<div class="set ${i===0?"first":""}"><div class="lbl">${i===0?"首選":"備選 "+i}</div><div class="balls">${t.map(x=>`<span class="ball">${pad(x)}</span>`).join("")}</div></div>`;
     });
-    h+=`<div class="note">這個方式與期數，是用過去 ${best.n} 期回頭比較 ${METHODS.length} 種方式、${G.windows.length} 種期數後挑出的。回測平均每期命中 <b>${best.avg.toFixed(2)}</b> 顆，純亂選的預期是 ${base.toFixed(2)} 顆。差距很小是正常的，不代表之後也會比較準。</div>`;
+    h+=`<button id="copy">複製號碼</button>`;
+    h+=`<div class="info">資料更新至第 ${draws[0].term} 期（${clock(new Date())} 讀取）<br>下一期開獎：${nextDraw()}（實際以官方公告為準）<br>推薦是依過去歷史表現挑的，資料沒更新前重按，結果的方式與期數不會變，號碼可能不同。</div>`;
+    lastText=sets.map((t,i)=>(i===0?"首選 ":"備選"+i+" ")+t.map(pad).join(" ")).join("\n");
     $("out").innerHTML=h;$("out").style.display="block";
-    $("msg").textContent="完成，想換一組可以再按一次。";
+    $("msg").textContent="完成，想換號碼可以再按一次。";
+    $("copy").onclick=copyText;
   }catch(e){
     $("msg").innerHTML=`<span class="err">失敗：${e.message}。請檢查網路後再試一次。</span>`;
   }
@@ -180,6 +213,7 @@ function setGame(k){
 $("games").innerHTML=Object.keys(GAMES).map(k=>`<button data-k="${k}">${GAMES[k].name}</button>`).join("");
 $("games").onclick=e=>{if(e.target.dataset.k)setGame(e.target.dataset.k)};
 $("stars").innerHTML=Array.from({length:10},(_,i)=>`<option value="${i+1}" ${i===4?"selected":""}>${i+1} 星</option>`).join("");
+$("sets").innerHTML=[1,2,3,4,5].map(n=>`<option value="${n}" ${n===3?"selected":""}>${n} 組</option>`).join("");
 $("go").onclick=run;
 setGame("bingo");
 </script>
