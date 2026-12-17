@@ -44,6 +44,16 @@ select{font-size:16px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6p
 .tip{font-size:13px;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;padding:8px 10px;margin-top:12px}
 .note{font-size:12px;color:#94a3b8;text-align:center;margin-top:18px;line-height:1.7}
 .err{color:#b91c1c}
+.sec{font-size:12px;font-weight:700;color:#64748b;letter-spacing:.08em;margin:18px 0 4px}
+.odds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.odds div{background:#f8fafc;border:1px solid #e5e9f0;border-radius:8px;padding:10px 8px;text-align:center}
+.odds span{display:block;font-size:11px;color:#94a3b8}
+.odds b{display:block;font-size:17px;margin-top:2px}
+.oddsnote{font-size:12px;color:#64748b;margin-top:8px;line-height:1.7}
+details{margin-top:10px;font-size:13px;color:#475569}
+summary{cursor:pointer;color:#1e293b;padding:6px 0}
+.wl{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 12px;font-variant-numeric:tabular-nums;font-size:13px;margin-top:6px}
+@media(max-width:380px){.odds b{font-size:15px}.ball{width:34px;height:34px;font-size:14px}.tag{width:40px}}
 </style>
 </head>
 <body>
@@ -54,7 +64,7 @@ select{font-size:16px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6p
 <div class="card">
 <div class="step">STEP 1　選擇遊戲</div>
 <div class="games" id="games"></div>
-<div class="opts"><label id="starsBox">賓果玩幾星 <select id="stars"></select></label><label>推薦組數 <select id="sets"></select></label></div>
+<div class="opts"><label id="starsBox">賓果玩幾星 <select id="stars"></select></label><label id="modeBox">玩法 <select id="mode"><option value="pick">一般推薦</option><option value="wheel">包牌</option></select></label><label id="poolBox">挑幾顆 <select id="pool"></select></label><label id="setsBox">推薦組數 <select id="sets"></select></label></div>
 </div>
 
 <div class="card">
@@ -141,6 +151,21 @@ async function load(need){
 }
 
 let lastText="";
+const Cb=(n,r)=>{if(r<0||r>n)return 0;let x=1;for(let i=1;i<=r;i++)x=x*(n-r+i)/i;return x};
+const BP={10:[[10,5e6],[9,250000],[8,25000],[7,2500],[6,250],[5,25],[0,25]],9:[[9,1e6],[8,100000],[7,3000],[6,500],[5,100],[4,25],[0,25]],8:[[8,500000],[7,20000],[6,1000],[5,200],[4,25],[0,25]],7:[[7,80000],[6,3000],[5,300],[4,50],[3,25]],6:[[6,25000],[5,1000],[4,200],[3,25]],5:[[5,7500],[4,500],[3,50]],4:[[4,1000],[3,100],[2,25]],3:[[3,500],[2,50]],2:[[2,75],[1,25]],1:[[1,50]]};
+const PRICE={bingo:25,lotto:50,d539:50};
+function winProb(k){
+  if(key==="bingo")return BP[k].reduce((a,[j])=>a+Cb(20,j)*Cb(60,k-j)/Cb(80,k),0);
+  if(key==="d539"){let p=0;for(let j=2;j<=5;j++)p+=Cb(5,j)*Cb(34,5-j)/Cb(39,5);return p}
+  let p=0;for(let j=3;j<=6;j++)p+=Cb(6,j)*Cb(43,6-j)/Cb(49,6);
+  return p+Cb(6,2)*Cb(42,3)/Cb(49,6); // 中2顆＋特別號
+}
+function rtpText(k){
+  if(key==="bingo"){let ev=0;for(const [j,p] of BP[k])ev+=Cb(20,j)*Cb(60,k-j)/Cb(80,k)*p;return (ev/25*100).toFixed(0)+"%"}
+  return key==="d539"?"約 55%":"約 56～58%";
+}
+function combos(arr,r){const out=[];(function f(s,c){if(c.length===r){out.push(c.slice());return}for(let i=s;i<arr.length;i++){c.push(arr[i]);f(i+1,c);c.pop()}})(0,[]);return out}
+const pct=p=>p>=0.1?(p*100).toFixed(0)+"%":p>=0.01?(p*100).toFixed(1)+"%":(p*100).toFixed(2)+"%";
 const pad2=n=>String(n).padStart(2,"0");
 function twNow(){const p={};new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",weekday:"short"}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return {y:+p.year,mo:+p.month,d:+p.day,h:+p.hour,mi:+p.minute,wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday)}}
 function clock(){const t=twNow();return pad2(t.h)+":"+pad2(t.mi)}
@@ -199,19 +224,32 @@ async function run(){
     if(!best){best=evaluate(draws,k);if(best)evalCache[ck]=best}
     if(!best)throw new Error("開獎資料太少，無法分析");
     const s=calcStats(draws.slice(0,best.L));const single=!!best.m.single;
-    const sets=[],seen=new Set();
-    for(let i=0,tries=0;sets.length<nSets&&tries<60;i++,tries++){
-      const t=best.m.pick(s,k,i).slice(0,k).sort((a,b)=>a-b);
-      if(!seen.has(t.join())){seen.add(t.join());sets.push(t)}
+    const chips=`<div class="chips"><div class="chip"><span>建議參考期數</span><b>${single?"上一期":best.L+" 期"}</b><small>${single?"第 "+draws[0].term+" 期開出的號碼":G.unit(best.L)}</small></div><div class="chip"><span>選號方式</span><b>${best.m.name}</b><small>${best.m.how}</small></div></div>`;
+    const foot=`<button id="copy">複製號碼</button><div class="info">資料更新至第 ${draws[0].term} 期（${clock(new Date())} 讀取）<br>下一期開獎：${nextDraw()}（實際以官方公告為準）<br>推薦是依過去歷史表現挑的，資料沒更新前重按，方式與期數不會變，號碼可能不同。</div>${key==="lotto"?`<div class="tip">小技巧：大樂透獎金由中獎者平分，少選生日常用的 1～31 號，萬一中獎比較不會被分掉。這不會提高中獎機率。</div>`:""}`;
+    let h="";
+    if(key==="lotto"&&$("mode").value==="wheel"){
+      const m=+$("pool").value||8;
+      const pool=best.m.pick(s,m,0).slice(0,m).sort((x,y)=>x-y);
+      const list=combos(pool,6),cost=list.length*PRICE.lotto;
+      h=chips+`<div class="sec">包牌號碼（${m} 顆）</div><div class="balls" style="margin:6px 0">${pool.map(x=>`<span class="ball">${pad(x)}</span>`).join("")}</div>`+
+        `<div class="odds"><div><span>需買注數</span><b>${list.length} 注</b></div><div><span>花費</span><b>${cost.toLocaleString()} 元</b></div><div><span>6 顆全在內</span><b>1／${Math.round(Cb(49,6)/Cb(m,6)).toLocaleString()}</b></div></div>`+
+        `<div class="oddsnote">包牌＝把這 ${m} 顆所有 6 顆的組合都買。保證：開出的 6 顆裡，只要有 3 顆以上落在這 ${m} 顆內，就至少有一注中到對應顆數的獎。這是把花的錢集中在同一批號碼上，每 1 元的中獎機率與期望值和一般買法一樣，並沒有變好。</div>`+
+        `<details><summary>查看全部 ${list.length} 注</summary><div class="wl">${list.map((t,i)=>`<div>${i+1}. ${t.map(pad).join(" ")}</div>`).join("")}</div></details>`;
+      lastText="包牌 "+m+" 顆："+pool.map(pad).join(" ")+"\n"+list.map((t,i)=>(i+1)+". "+t.map(pad).join(" ")).join("\n");
+    }else{
+      const sets=[],seen=new Set();
+      for(let i=0,tries=0;sets.length<nSets&&tries<300;i++,tries++){
+        const t=best.m.pick(s,k,i).slice(0,k).sort((x,y)=>x-y);
+        if(!seen.has(t.join())){seen.add(t.join());sets.push(t)}
+      }
+      while(sets.length<nSets){const t=sample(ALL,k).sort((x,y)=>x-y);if(!seen.has(t.join())){seen.add(t.join());sets.push(t)}}
+      const pw=winProb(k),n=sets.length,atLeast=1-Math.pow(1-pw,n);
+      h=chips+`<div class="sec">推薦號碼</div>`+sets.map((t,i)=>`<div class="set ${i===0?"first":""}"><span class="tag">${i===0?"首選":"備選"+i}</span><div class="balls">${t.map(x=>`<span class="ball">${pad(x)}</span>`).join("")}</div></div>`).join("")+
+        `<div class="sec">中獎機率與成本</div><div class="odds"><div><span>單組中獎（任一獎）</span><b>${pct(pw)}</b></div><div><span>${n} 組至少中一次</span><b>${pct(atLeast)}</b></div><div><span>花費</span><b>${(n*PRICE[key]).toLocaleString()} 元</b></div></div>`+
+        `<div class="oddsnote">組數越多，至少中一次的機率越高，但花費也等比增加。長期每 1 元平均只會拿回 ${rtpText(k)}，多買不會改變這個比例。「中獎」包含最小的獎項，小獎金額常低於成本。</div>`;
+      lastText=sets.map((t,i)=>(i===0?"首選 ":"備選"+i+" ")+t.map(pad).join(" ")).join("\n");
     }
-    let h=`<div class="chips"><div class="chip"><span>建議參考期數</span><b>${single?"上一期":best.L+" 期"}</b><small>${single?"第 "+draws[0].term+" 期開出的號碼":G.unit(best.L)}</small></div><div class="chip"><span>選號方式</span><b>${best.m.name}</b><small>${best.m.how}</small></div></div>`;
-    sets.forEach((t,i)=>{
-      h+=`<div class="set ${i===0?"first":""}"><span class="tag">${i===0?"首選":"備選"+i}</span><div class="balls">${t.map(x=>`<span class="ball">${pad(x)}</span>`).join("")}</div></div>`;
-    });
-    h+=`<button id="copy">複製號碼</button>`;
-    h+=`<div class="info">資料更新至第 ${draws[0].term} 期（${clock(new Date())} 讀取）<br>下一期開獎：${nextDraw()}（實際以官方公告為準）<br>推薦是依過去歷史表現挑的，資料沒更新前重按，方式與期數不會變，號碼可能不同。</div>`;
-    if(key==="lotto")h+=`<div class="tip">小技巧：大樂透獎金由中獎者平分，少選生日常用的 1～31 號，萬一中獎比較不會被分掉。這不會提高中獎機率。</div>`;
-    lastText=sets.map((t,i)=>(i===0?"首選 ":"備選"+i+" ")+t.map(pad).join(" ")).join("\n");
+    h+=foot;
     $("out").innerHTML=h;$("out").style.display="block";
     $("msg").textContent="完成，想換號碼可以再按一次。";
     $("copy").onclick=copyText;
@@ -221,16 +259,22 @@ async function run(){
   $("go").disabled=false;
 }
 
+function modeUi(){const w=key==="lotto"&&$("mode").value==="wheel";$("poolBox").style.display=w?"flex":"none";$("setsBox").style.display=w?"none":"flex"}
 function setGame(k){
   key=k;G=GAMES[k];R=G.R;D=G.D;ALL=Array.from({length:R},(_,i)=>i+1);
   document.querySelectorAll("#games button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
   $("starsBox").style.display=k==="bingo"?"flex":"none";
+  $("modeBox").style.display=k==="lotto"?"flex":"none";
+  if(k!=="lotto")$("mode").value="pick";
+  modeUi();
   $("out").style.display="none";$("msg").textContent="";
 }
 $("games").innerHTML=Object.keys(GAMES).map(k=>`<button data-k="${k}">${GAMES[k].name}</button>`).join("");
 $("games").onclick=e=>{if(e.target.dataset.k)setGame(e.target.dataset.k)};
 $("stars").innerHTML=Array.from({length:10},(_,i)=>`<option value="${i+1}" ${i===4?"selected":""}>${i+1} 星</option>`).join("");
-$("sets").innerHTML=[1,2,3,4,5].map(n=>`<option value="${n}" ${n===3?"selected":""}>${n} 組</option>`).join("");
+$("sets").innerHTML=[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${n===3?"selected":""}>${n} 組</option>`).join("");
+$("pool").innerHTML=[7,8,9].map(n=>`<option value="${n}" ${n===8?"selected":""}>${n} 顆</option>`).join("");
+$("mode").onchange=modeUi;
 $("go").onclick=run;
 setGame("bingo");
 </script>
