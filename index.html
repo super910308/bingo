@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>賓果／大樂透／539 選號參考系統</title>
+<style>
+:root{--bg:#f1f5f9;--card:#ffffff;--line:#e2e8f0;--tx:#0f172a;--mut:#64748b;--acc:#334155;--hot:#dc2626;--cold:#2563eb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Microsoft JhengHei",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{margin:0 0 4px;font-size:22px}
+h2{font-size:15px;margin:0 0 10px;color:var(--tx);border-bottom:1px solid var(--line);padding-bottom:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px;margin-bottom:12px}
+.warn{background:#f8fafc;color:#475569;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px}
+input,select{background:#fff;color:var(--tx);border:1px solid var(--line);border-radius:3px;padding:6px 8px;font-size:14px;min-width:90px}
+button{background:var(--acc);color:#fff;border:0;border-radius:3px;padding:7px 16px;font-size:14px;cursor:pointer}
+button.sec{background:#e2e8f0;color:#0f172a}
+button:disabled{opacity:.5;cursor:wait}
+#status{font-size:13px;color:var(--mut);margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.cell{border-radius:3px;padding:4px 0;text-align:center;font-size:13px;border:1px solid transparent}
+.cell b{display:block;font-size:15px}
+.cell small{color:#475569;font-size:10px}
+.cell.pick{border-color:#0f172a;border-width:2px}
+.ticket{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.ball{width:32px;height:32px;border-radius:50%;background:#334155;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;}
+.tno{color:var(--mut);width:40px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+.up{color:#16a34a}.dn{color:#dc2626}
+.desc{font-size:12px;color:var(--mut);margin-top:6px}
+.legend{display:flex;gap:10px;font-size:12px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>賓果賓果／大樂透／今彩539 選號參考</h1>
+<div class="desc">資料來源：台灣彩券官方 API。純前端網頁，直接用瀏覽器開啟即可。切換遊戲會自動套用該遊戲的預設模型（號碼範圍、顆數、分析期數、熱冷門顆數、回測參數）。</div>
+
+<div class="card warn" style="margin-top:12px">
+注意：賓果賓果、大樂透、今彩539 每期開獎皆為獨立隨機事件，過去的熱門／冷門／遺漏<b>不會</b>改變下一期機率。本系統只提供「選號方式參考」與歷史回測，下方「回測」會顯示各方法的實際平均命中數與理論值比較，請理性遊玩。
+</div>
+
+<div class="card">
+<h2>1. 設定</h2>
+<div class="row">
+<label>遊戲（預設模型）<select id="game"></select></label>
+<label><span id="starsLbl">星數（1~10）</span><select id="stars"></select></label>
+<label>分析期數<input id="periods" type="number" min="10" max="2000" value="200"></label>
+<label>最熱門 N 顆<input id="hotN" type="number" min="0" max="40" value="20"></label>
+<label>最冷門 N 顆<input id="coldN" type="number" min="0" max="40" value="20"></label>
+<label>選號方式<select id="strategy"></select></label>
+<label>產生組數<input id="tickets" type="number" min="1" max="20" value="5"></label>
+<button id="btnLoad">載入開獎資料</button>
+<button id="btnGen" class="sec" disabled>產生號碼</button>
+</div>
+<div class="desc" id="stratDesc"></div>
+<div id="status">尚未載入資料</div>
+</div>
+
+<div class="card">
+<h2>2. 推薦號碼</h2>
+<div id="result" class="desc">請先載入資料後按「產生號碼」</div>
+</div>
+
+<div class="card">
+<h2>3. 號碼統計熱度圖（分析期數內）</h2>
+<div id="heat" class="grid"></div>
+<div class="legend"><span style="color:var(--hot)">■ 紅＝熱門(出現多)</span><span style="color:var(--cold)">■ 藍＝冷門(出現少)</span><span>小字＝目前連續未開期數（遺漏）</span><span>黑框＝最近一次產生的號碼</span></div>
+</div>
+
+<div class="card">
+<h2>4. 歷史回測（各方式實戰比較）</h2>
+<div class="row">
+<label>回測期數<input id="btN" type="number" min="20" max="500" value="150"></label>
+<label>每次參考的前幾期<input id="btL" type="number" min="10" max="500" value="50"></label>
+<button id="btRun" class="sec" disabled>執行回測</button>
+</div>
+<div class="desc">做法：對每一期，只用「該期之前」的資料用各方式選號，再看實際命中幾顆；平均命中數與理論值（星數×20/80）比較。</div>
+<div id="btOut" style="margin-top:10px"></div>
+</div>
+
+<div class="card">
+<h2>5. 命中機率（目前星數）</h2>
+<div id="prob"></div>
+</div>
+</div>
+
+<script>
+const BASE="https://api.taiwanlottery.com/TLCAPIWeB/Lottery/";
+const GAMES={
+ bingo:{name:"賓果賓果",R:80,D:20,kmin:1,kmax:10,k:5,hot:20,cold:20,periods:200,btN:150,btL:50,note:"每期開 20 球（1~80），可選 1~10 星。"},
+ lotto:{name:"大樂透",R:49,D:6,kmin:6,kmax:6,k:6,hot:10,cold:10,periods:100,btN:50,btL:30,note:"1~49 選 6 顆；統計只用主號 6 顆（不含特別號）；每週開 2 次，100 期約 1 年。"},
+ d539:{name:"今彩539",R:39,D:5,kmin:5,kmax:5,k:5,hot:8,cold:8,periods:200,btN:100,btL:50,note:"1~39 選 5 顆；每日開獎（週日休），200 期約 7 個月。"}
+};
+let G=GAMES.bingo,R=80,D=20;
+let draws=[]; // 最新在前，每筆 {term, nums:[int]}
+let lastPick=[];
+
+/* ---------- 工具 ---------- */
+const $=id=>document.getElementById(id);
+let ALL=Array.from({length:80},(_,i)=>i+1);
+const rnd=n=>Math.floor(Math.random()*n);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function sample(pool,k){return shuffle(pool).slice(0,k)}
+function pad(n){return String(n).padStart(2,"0")}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+
+/* ---------- 統計 ---------- */
+function calcStats(list){ // list 最新在前
+  const freq=new Array(R+1).fill(0), omit=new Array(R+1).fill(list.length);
+  list.forEach((d,i)=>d.nums.forEach(n=>{freq[n]++; if(omit[n]===list.length) omit[n]=i;}));
+  // 未曾出現者 omit=list.length
+  const byFreq=ALL.slice().sort((a,b)=>freq[b]-freq[a]||a-b); // 熱→冷
+  return {freq,omit,byFreq,list};
+}
+
+/* ---------- 選號策略 ---------- */
+// p: {hot,cold}
+function fillTo(res,k,pool){
+  const s=new Set(res);
+  for(const n of shuffle(pool)){if(s.size>=k)break;s.add(n)}
+  for(const n of shuffle(ALL)){if(s.size>=k)break;s.add(n)}
+  return [...s].slice(0,k);
+}
+const STRATS=[
+ {id:"hot",name:"追熱門號",desc:"取出現次數最多的號碼。第 1 組為最熱前 k 顆，其餘組在最熱前 2k 顆內隨機取。",
+  pick:(s,k,p,i)=>i===0?s.byFreq.slice(0,k):sample(s.byFreq.slice(0,k*2),k)},
+ {id:"mid",name:"排除極端熱冷後隨機",desc:"排除最熱 N 顆與最冷 N 顆（上方設定），從剩下的中間號碼隨機挑 k 顆。例：賓果 5 星、排除 20 熱＋20 冷，從中間 40 顆隨機取 5 顆。",
+  pick:(s,k,p)=>{const h=Math.min(p.hot,R),c=Math.min(p.cold,R-h);const mid=s.byFreq.slice(h,R-c);return fillTo(sample(mid,k),k,mid)}},
+ {id:"mix",name:"熱冷混搭",desc:"一半從最熱 N 顆挑、一半從最冷 N 顆挑（N 為上方設定）。",
+  pick:(s,k,p)=>{const hot=s.byFreq.slice(0,Math.max(p.hot,1)),cold=s.byFreq.slice(R-Math.max(p.cold,1));const a=Math.ceil(k/2);const r=sample(hot,a);const r2=sample(cold.filter(n=>!r.includes(n)),k-a);return fillTo(r.concat(r2),k,ALL)}},
+ {id:"weighted",name:"依出現頻率加權隨機",desc:"每個號碼被選中的機率與其出現次數成正比。",
+  pick:(s,k)=>{const res=[];const w=ALL.map(n=>s.freq[n]+1);while(res.length<k){const tot=w.reduce((a,b,i)=>a+(res.includes(i+1)?0:b),0);let r=Math.random()*tot;for(let i=0;i<R;i++){if(res.includes(i+1))continue;r-=w[i];if(r<=0){res.push(i+1);break}}}return res}},
+ {id:"random",name:"完全隨機（電腦選號）",desc:"純隨機，作為對照基準。",
+  pick:(s,k)=>sample(ALL,k)}
+];
+
+/* ---------- 抓資料 ---------- */
+async function getJson(url){
+  const r=await fetch(url);
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const j=await r.json();
+  if(j.rtCode!==0)throw new Error(j.rtMsg||"API 錯誤");
+  return j.content;
+}
+async function fetchDay(dateStr){
+  const c=await getJson(BASE+"BingoResult?openDate="+dateStr+"&pageNum=1&pageSize=300");
+  return (c.bingoQueryResult||[]).map(x=>({term:x.drawTerm,nums:(x.bigShowOrder||[]).map(Number).filter(n=>n>=1&&n<=80)})).filter(d=>d.nums.length===20);
+}
+async function fetchMonth(game,ym){
+  const ep=game==="lotto"?"Lotto649Result":"Daily539Result";
+  const c=await getJson(BASE+ep+"?period&month="+ym+"&endMonth="+ym+"&pageNum=1&pageSize=200");
+  const arr=(game==="lotto"?c.lotto649Res:c.daily539Res)||[];
+  return arr.map(x=>({term:x.period,nums:(x.drawNumberSize||[]).slice(0,D).map(Number)})).filter(d=>d.nums.length===D);
+}
+async function loadData(){
+  const need=Math.max(+$("periods").value||200, (+$("btN").value||0)+(+$("btL").value||0));
+  $("btnLoad").disabled=true;
+  draws=[];lastPick=[];
+  const d=new Date(),key=$("game").value;
+  try{
+    if(key==="bingo"){
+      for(let i=0;i<60&&draws.length<need;i++){
+        const ds=ymd(d);
+        $("status").textContent=`載入中… ${ds}（已取得 ${draws.length} 期）`;
+        draws.push(...await fetchDay(ds));
+        d.setDate(d.getDate()-1);
+      }
+    }else{
+      d.setDate(1);
+      for(let i=0;i<48&&draws.length<need;i++){
+        const ym=d.getFullYear()+"-"+pad(d.getMonth()+1);
+        $("status").textContent=`載入中… ${ym}（已取得 ${draws.length} 期）`;
+        draws.push(...await fetchMonth(key,ym));
+        d.setMonth(d.getMonth()-1);
+      }
+    }
+    draws.sort((a,b)=>b.term-a.term);
+    if(!draws.length)throw new Error("查無資料");
+    $("status").textContent=`[${G.name}] 已載入 ${draws.length} 期（最新：第 ${draws[0].term} 期；最舊：第 ${draws[draws.length-1].term} 期）`;
+    $("btnGen").disabled=false;$("btRun").disabled=false;
+    renderHeat();
+  }catch(e){
+    $("status").innerHTML=`<span class="dn">載入失敗：${e.message}</span>（請檢查網路，或台彩 API 暫時無法使用）`;
+  }
+  $("btnLoad").disabled=false;
+}
+
+/* ---------- 顯示 ---------- */
+function windowStats(){
+  const n=Math.min(+$("periods").value||200,draws.length);
+  return calcStats(draws.slice(0,n));
+}
+function renderHeat(){
+  const s=windowStats();
+  const max=Math.max(...s.freq.slice(1)),min=Math.min(...s.freq.slice(1));
+  $("heat").innerHTML=ALL.map(n=>{
+    const t=max===min?0.5:(s.freq[n]-min)/(max-min);
+    const bg=t>=.5?`rgba(239,68,68,${(t-.5)*1.4+.15})`:`rgba(59,130,246,${(.5-t)*1.4+.15})`;
+    return `<div class="cell ${lastPick.includes(n)?"pick":""}" style="background:${bg}"><b>${pad(n)}</b>${s.freq[n]}次<br><small>遺漏${s.omit[n]}</small></div>`}).join("");
+}
+function renderProb(){
+  const k=+$("stars").value;
+  const C=(n,r)=>{if(r<0||r>n)return 0;let x=1;for(let i=1;i<=r;i++)x=x*(n-r+i)/i;return x};
+  const tot=C(R,k);let rows="";
+  for(let j=k;j>=0;j--){const p=C(D,j)*C(R-D,k-j)/tot;rows+=`<tr><td>中 ${j} 顆</td><td>${(p*100).toFixed(4)}%</td><td>約 1 / ${p>0?Math.round(1/p).toLocaleString():"∞"}</td></tr>`}
+  $("prob").innerHTML=`<table><tr><th>${G.name} ${k} 顆</th><th>機率</th><th>約每幾組一次</th></tr>${rows}</table><div class="desc">每顆平均命中期望值＝${k}×${D}/${R}＝${(k*D/R).toFixed(2)} 顆（只計命中主號顆數，不含特別號與各獎項金額）。不論選哪些號碼，期望值都一樣。</div>`;
+}
+function params(){return {hot:+$("hotN").value||0,cold:+$("coldN").value||0}}
+
+function generate(){
+  if(!draws.length)return;
+  const k=+$("stars").value,sel=$("strategy").value,n=Math.max(1,Math.min(20,+$("tickets").value||1));
+  const s=windowStats(),p=params();
+  if(sel==="all"){
+    let h2=`<div class="desc" style="margin:0 0 6px">方式：<b>全部各一組</b>｜${G.name} ${k} 顆｜分析最近 ${s.list.length} 期</div>`,f=null;
+    STRATS.forEach(x=>{const t=x.pick(s,k,p,0).slice(0,k).sort((a,b)=>a-b);if(!f)f=t;h2+=`<div class="ticket"><span class="tno" style="width:150px">${x.name}</span>${t.map(y=>`<span class="ball">${pad(y)}</span>`).join("")}</div>`});
+    $("result").innerHTML=h2;lastPick=f;renderHeat();return;
+  }
+  const st=STRATS.find(x=>x.id===sel);
+  let html=`<div class="desc" style="margin:0 0 6px">方式：<b>${st.name}</b>｜${G.name} ${k} 顆｜分析最近 ${s.list.length} 期</div>`;
+  const seen=new Set();let first=null;
+  for(let i=0;i<n;i++){
+    let t=st.pick(s,k,p,i).slice(0,k).sort((a,b)=>a-b);
+    // 避免重複組
+    let tries=0;while(seen.has(t.join())&&tries++<20)t=st.pick(s,k,p,i+1).slice(0,k).sort((a,b)=>a-b);
+    seen.add(t.join());if(!first)first=t;
+    html+=`<div class="ticket"><span class="tno">第${i+1}組</span>${t.map(x=>`<span class="ball">${pad(x)}</span>`).join("")}</div>`;
+  }
+  $("result").innerHTML=html;lastPick=first;renderHeat();
+}
+
+/* ---------- 回測 ---------- */
+function backtest(){
+  const k=+$("stars").value,N=+$("btN").value,L=+$("btL").value,p=params();
+  if(draws.length<N+L){$("btOut").innerHTML=`<span class="dn">資料只有 ${draws.length} 期，不足 ${N}+${L}，請調低回測參數或增加分析期數後重新載入。</span>`;return}
+  const theo=k*D/R;let rows="";
+  const res=STRATS.map(st=>{
+    let sum=0;
+    for(let t=0;t<N;t++){
+      const s=calcStats(draws.slice(t+1,t+1+L));
+      const pick=st.pick(s,k,p,0).slice(0,k);
+      const hit=new Set(draws[t].nums);
+      sum+=pick.filter(x=>hit.has(x)).length;
+    }
+    return {name:st.name,avg:sum/N};
+  }).sort((a,b)=>b.avg-a.avg);
+  res.forEach(r=>{const d=r.avg-theo;rows+=`<tr><td>${r.name}</td><td>${r.avg.toFixed(3)}</td><td class="${d>=0?"up":"dn"}">${d>=0?"+":""}${d.toFixed(3)}</td></tr>`});
+  $("btOut").innerHTML=`<table><tr><th>方式（${G.name} ${k} 顆，回測 ${N} 期）</th><th>平均命中顆數</th><th>與理論值(${theo.toFixed(2)})差</th></tr>${rows}</table><div class="desc">差距若很小（±0.05 內）且每次重跑排名都會變，代表只是隨機波動，沒有哪種方式真的比較準。</div>`;
+}
+
+/* ---------- 初始化 ---------- */
+function setGame(key){
+  G=GAMES[key];R=G.R;D=G.D;ALL=Array.from({length:R},(_,i)=>i+1);
+  draws=[];lastPick=[];
+  const opts=[];for(let i=G.kmin;i<=G.kmax;i++)opts.push(`<option value="${i}">${i} ${key==="bingo"?"星":"顆"}</option>`);
+  $("stars").innerHTML=opts.join("");$("stars").value=G.k;$("stars").disabled=G.kmin===G.kmax;
+  $("starsLbl").textContent=key==="bingo"?"星數（1~10）":"選號顆數（固定）";
+  $("periods").value=G.periods;$("hotN").value=G.hot;$("coldN").value=G.cold;
+  $("hotN").max=$("coldN").max=Math.floor(R/2);
+  $("btN").value=G.btN;$("btL").value=G.btL;
+  $("btnGen").disabled=true;$("btRun").disabled=true;
+  $("status").textContent="["+G.name+"] "+G.note+" 請按「載入開獎資料」。";
+  $("result").textContent="請先載入資料後按「產生號碼」";$("btOut").innerHTML="";
+  $("heat").innerHTML="";renderProb();
+}
+$("game").innerHTML=Object.keys(GAMES).map(k=>`<option value="${k}">${GAMES[k].name}</option>`).join("");
+$("strategy").innerHTML='<option value="all">全部方式各產生一組</option>'+STRATS.map(s=>`<option value="${s.id}">${s.name}</option>`).join("");
+$("strategy").value="mid";
+$("game").onchange=()=>setGame($("game").value);
+function showDesc(){const v=$("strategy").value;$("stratDesc").textContent="說明："+(v==="all"?"每種方式各產生 1 組（共 "+STRATS.length+" 組），方便並排比較；組數設定在此模式不適用。":STRATS.find(x=>x.id===v).desc)}
+$("strategy").onchange=showDesc;showDesc();
+$("stars").onchange=renderProb;setGame("bingo");
+$("periods").onchange=()=>{if(draws.length)renderHeat()};
+$("btnLoad").onclick=loadData;$("btnGen").onclick=generate;$("btRun").onclick=backtest;
+</script>
+</body>
+</html>
