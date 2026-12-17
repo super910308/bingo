@@ -5,96 +5,99 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>賓果／大樂透／539 選號參考系統</title>
 <style>
+/* 統一規格：間距 8/12/16、字級 12/13/14/16/18、框線 1px #bcd0ea、圓角 3px */
+:root{--navy:#1e3a8a;--navy2:#1e40af;--line:#bcd0ea;--line2:#e2e8f0;--soft:#eef4fc;--tx:#1f2937;--mut:#64748b;--red:#b91c1c;--green:#15803d;--amber:#d97706}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#dbeafe;color:#1f2937;font-family:"Microsoft JhengHei","PingFang TC",sans-serif;line-height:1.6}
-.wrap{max-width:520px;margin:0 auto;padding:16px 14px 36px}
-header{margin:-16px -14px 14px;padding:12px 14px;background:#1e3a8a}
-h1{font-size:20px;margin:0;font-weight:700;color:#fff}
+body{margin:0;background:#dbeafe;color:var(--tx);font-family:"Microsoft JhengHei","PingFang TC",sans-serif;font-size:14px;line-height:1.6}
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+header{margin:-16px -14px 16px;padding:14px 16px;background:var(--navy)}
+h1{font-size:18px;margin:0;font-weight:700;color:#fff}
 .sub{font-size:12px;color:#bfd3f5;margin-top:2px}
-.card{background:#fff;border:1px solid #93b4e0;border-radius:3px;padding:14px;margin-bottom:12px}
-.step{font-size:15px;font-weight:700;color:#1e3a8a;background:#e8f0fb;margin:-14px -14px 12px;padding:8px 14px;border-bottom:1px solid #93b4e0}
-.games{display:flex;border:1px solid #1e3a8a}
-.games button{flex:1;padding:11px 4px;font-size:16px;background:#fff;color:#1e3a8a;border:0;border-right:1px solid #1e3a8a;cursor:pointer;font-family:inherit}
-.games button:last-child{border-right:0}
-.games button.on{background:#1e3a8a;color:#fff}
-.opts{display:flex;gap:10px 16px;flex-wrap:wrap;margin-top:12px}
-.opts label{font-size:14px;color:#334155;display:flex;align-items:center;gap:6px}
-select{font-size:15px;padding:5px 8px;border:1px solid #94a3b8;border-radius:2px;background:#fff;color:#1f2937;font-family:inherit}
-.hd{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;font-size:14px;font-weight:700;color:#1f2937}
-.hd span button{font-size:13px;background:none;border:0;color:#1d4ed8;cursor:pointer;padding:0 4px;font-family:inherit;text-decoration:underline}
-.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-.presets button{font-size:13px;padding:4px 10px;background:#eff6ff;color:#1e3a8a;border:1px solid #93b4e0;border-radius:2px;cursor:pointer;font-family:inherit}
-.presets button:hover{background:#dbeafe}
-.presets button.on{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
-.sumline{font-size:13px;color:#334155;background:#eff6ff;border-left:3px solid #1e3a8a;padding:6px 10px;margin:6px 0}
-#custom{margin-top:6px}
-#custom summary{font-size:14px;padding:6px 0}
-.selbar{text-align:right;margin:4px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:3px;padding:16px;margin-bottom:14px}
+.step{font-size:15px;font-weight:700;color:var(--navy);background:var(--soft);margin:-16px -16px 14px;padding:9px 16px;border-bottom:1px solid var(--line)}
+/* 表單 */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:12px}
+.opts:first-child,.step+.opts{margin-top:0}
+.opts label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
+select{width:100%;font-size:15px;padding:7px 8px;border:1px solid #94a3b8;border-radius:3px;background:#fff;color:var(--tx);font-family:inherit}
+.hd{margin:18px 0 8px;font-size:14px;font-weight:700;color:var(--tx)}
+.hint{font-size:12px;color:var(--mut);margin-top:6px}
+.warnh{display:none;font-size:12px;color:#7c2d12;background:#fef3c7;border:1px solid #f59e0b;border-radius:3px;padding:6px 8px;margin-top:8px}
+/* 分段按鈕 */
+.games,.combo{display:flex;border:1px solid var(--navy);border-radius:3px;overflow:hidden}
+.games button,.combo button{flex:1;padding:10px 4px;font-size:15px;background:#fff;color:var(--navy);border:0;border-right:1px solid var(--navy);cursor:pointer;font-family:inherit}
+.games button:last-child,.combo button:last-child{border-right:0}
+.games button.on,.combo button.on{background:var(--navy);color:#fff}
+/* 玩法 */
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.presets button{font-size:13px;padding:5px 12px;background:#fff;color:var(--navy);border:1px solid var(--navy);border-radius:3px;cursor:pointer;font-family:inherit}
+.presets button.on{background:var(--navy);color:#fff}
+.sumline{font-size:13px;color:#334155;background:var(--soft);border-left:3px solid var(--navy);padding:6px 10px;margin:10px 0 4px}
+#custom summary{font-size:14px;color:var(--navy);padding:6px 0}
+.selbar{text-align:right;margin:2px 0}
 .selbar button{font-size:13px;background:none;border:0;color:#1d4ed8;cursor:pointer;padding:0 4px;font-family:inherit;text-decoration:underline}
-.gt{font-size:13px;font-weight:700;color:#1e3a8a;margin:10px 0 4px}
-.gt small{font-weight:400;color:#64748b;margin-left:6px}
+.gt{font-size:13px;font-weight:700;color:var(--navy);margin:12px 0 6px}
+.gt small{font-weight:400;color:var(--mut);margin-left:6px}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.mth{display:flex;gap:6px;align-items:flex-start;border:1px solid #cbd5e1;border-radius:2px;padding:7px 8px;cursor:pointer;background:#fff}
-.mth:has(input:checked){border-color:#1e3a8a;background:#eff6ff}
-.mth input{margin-top:4px;accent-color:#1e3a8a}
-.mth b{display:block;font-size:14px;font-weight:700}
-.mth small{display:block;font-size:12px;color:#64748b;line-height:1.4}
-.combo{display:flex;border:1px solid #1e3a8a}
-.combo button{flex:1;padding:8px 6px;font-size:14px;background:#fff;color:#1e3a8a;border:0;border-right:1px solid #1e3a8a;cursor:pointer;font-family:inherit}
-.combo button:last-child{border-right:0}
-.combo button.on{background:#1e3a8a;color:#fff}
-.hint{font-size:13px;color:#475569;margin-top:6px}
-.warnh{font-size:13px;color:#7c2d12;background:#fef3c7;border:1px solid #f59e0b;border-radius:2px;padding:6px 8px;margin-top:8px;display:none}
-#go{width:100%;padding:13px;font-size:18px;background:#1e3a8a;color:#fff;border:0;border-radius:2px;cursor:pointer;font-family:inherit}
-#go:hover{background:#1e40af}
+.mth{display:flex;gap:6px;align-items:flex-start;border:1px solid var(--line2);border-radius:3px;padding:7px 8px;cursor:pointer;background:#fff}
+.mth:has(input:checked){border-color:var(--navy);background:var(--soft)}
+.mth input{margin-top:4px;accent-color:var(--navy)}
+.mth b{display:block;font-size:13px}
+.mth small{display:block;font-size:11px;color:var(--mut);line-height:1.4}
+/* 主按鈕 */
+#go{display:block;width:100%;padding:13px;font-size:17px;font-weight:700;background:var(--navy);color:#fff;border:0;border-radius:3px;cursor:pointer;font-family:inherit}
+#go:hover{background:var(--navy2)}
 #go:disabled{opacity:.6;cursor:wait}
-#msg{font-size:13px;color:#475569;margin-top:8px;min-height:20px}
-.chips{display:flex;gap:8px;margin-bottom:4px}
-.chip{flex:1;border:1px solid #cbd5e1;border-radius:2px;padding:8px 10px;min-width:0;background:#f8fafc}
-.chip span{display:block;font-size:12px;color:#64748b}
-.chip b{display:block;font-size:18px;color:#1f2937}
-.chip small{display:block;font-size:12px;color:#64748b;line-height:1.4}
-.sec{font-size:14px;font-weight:700;color:#1e3a8a;margin:16px 0 4px;padding-bottom:3px;border-bottom:1px solid #cbd5e1}
-.set{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #e2e8f0}
-.tag{flex:none;width:44px;text-align:center;font-size:13px;padding:2px 0;border:1px solid #94a3b8;color:#475569;margin-top:6px}
-.first .tag{border-color:#b91c1c;color:#b91c1c;font-weight:700}
-.balls{display:flex;flex-wrap:wrap;gap:5px}
-.ball{width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid #1e3a8a;color:#1e3a8a;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
-.first .ball{background:#b91c1c;border-color:#b91c1c;color:#fff}
-.ball.star{background:#d97706;border-color:#d97706;color:#fff}
-.cap{font-size:12px;color:#64748b;margin-top:3px}
-.odds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.odds div{border:1px solid #cbd5e1;border-radius:2px;padding:8px 6px;text-align:center;background:#f8fafc}
-.odds span{display:block;font-size:12px;color:#64748b}
-.odds b{display:block;font-size:17px}
-.oddsnote{font-size:13px;color:#475569;margin-top:6px}
-#copy{margin-top:10px;width:100%;padding:10px;font-size:15px;background:#fff;color:#1e3a8a;border:1px solid #1e3a8a;border-radius:2px;cursor:pointer;font-family:inherit}
-#copy:hover{background:#eff6ff}
-.info{font-size:13px;color:#475569;margin-top:12px;border-top:1px solid #e2e8f0;padding-top:8px}
-.tip{font-size:13px;color:#334155;background:#eff6ff;border-left:3px solid #1e3a8a;padding:6px 10px;margin-top:10px}
-details{margin-top:8px;font-size:13px;color:#334155}
-summary{cursor:pointer;color:#1e3a8a;padding:4px 0}
-.wl{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 12px;font-variant-numeric:tabular-nums;font-size:13px;margin-top:4px}
-.note{font-size:12px;color:#475569;margin-top:14px}
-.err{color:#b91c1c}
-.kv,.tb{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0}
-.kv th{width:84px;text-align:left;font-weight:400;color:#475569;background:#f1f5f9;padding:6px 8px;border:1px solid #cbd5e1}
-.kv td{padding:6px 8px;border:1px solid #cbd5e1}
-.tb th{font-weight:400;font-size:13px;color:#475569;background:#f1f5f9;padding:5px 6px;border:1px solid #cbd5e1;text-align:center}
-.tb td{padding:7px 6px;border:1px solid #cbd5e1;text-align:center;font-size:16px;font-weight:700}
-.bind{flex:none;align-self:center;font-size:13px;padding:5px 9px;background:#fff;color:#1e3a8a;border:1px solid #1e3a8a;border-radius:2px;cursor:pointer;font-family:inherit}
-.bind.done{background:#e2e8f0;color:#475569;border-color:#94a3b8;cursor:default}
-.bindbar{font-size:13px;color:#475569;margin:4px 0}
-.bitem{border:1px solid #cbd5e1;border-radius:2px;padding:10px;margin:8px 0;background:#f8fafc}
-.bhead{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#334155;margin-bottom:6px}
-.brm,#bref{font-size:13px;background:#fff;color:#b91c1c;border:1px solid #b91c1c;border-radius:2px;padding:2px 8px;cursor:pointer;font-family:inherit;flex:none;height:26px}
-#bref{color:#1e3a8a;border-color:#1e3a8a;height:auto;padding:8px;width:100%;margin-top:4px}
-.blog{font-size:12px;color:#475569;margin-top:6px;line-height:1.7}
-.ball.hit{background:#1e3a8a;color:#fff}
-.supers{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}
+#msg{font-size:12px;color:var(--mut);margin-top:8px;min-height:18px;text-align:center}
+/* 結果 */
+.sec{font-size:14px;font-weight:700;color:var(--navy);margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.kv,.tb{width:100%;border-collapse:collapse;font-size:14px;margin:0}
+.kv th{width:104px;white-space:nowrap;text-align:left;font-weight:400;font-size:13px;color:var(--mut);background:#f4f7fb;padding:7px 8px;border:1px solid var(--line2)}
+.kv td{padding:7px 8px;border:1px solid var(--line2)}
+.tb th{font-weight:400;font-size:12px;color:var(--mut);background:#f4f7fb;padding:6px;border:1px solid var(--line2);text-align:center}
+.tb td{padding:8px 6px;border:1px solid var(--line2);text-align:center;font-size:16px;font-weight:700}
+.bindbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:-2px 0 4px}
+.bindbar select{width:auto}
+.set{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.set:last-of-type{border-bottom:0}
+.tag{flex:none;width:44px;text-align:center;font-size:12px;padding:2px 0;border:1px solid #94a3b8;color:var(--mut);border-radius:3px}
+.first .tag{border-color:var(--red);color:var(--red);font-weight:700}
+.balls{display:flex;flex-wrap:wrap;gap:6px}
+.ball{width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid var(--navy);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.first .ball{background:var(--red);border-color:var(--red);color:#fff}
+.ball.star{background:var(--amber);border-color:var(--amber);color:#fff}
+.ball.hit{background:var(--navy);color:#fff}
+.cap{font-size:12px;color:var(--mut);margin-top:3px}
+.bind{flex:none;font-size:13px;padding:5px 10px;background:#fff;color:var(--navy);border:1px solid var(--navy);border-radius:3px;cursor:pointer;font-family:inherit}
+.bind.done{background:#e2e8f0;color:var(--mut);border-color:#94a3b8;cursor:default}
+.supers{display:flex;gap:16px;flex-wrap:wrap}
 .sbox{display:flex;flex-direction:column;align-items:center;gap:6px}
-.gain{color:#15803d}.loss{color:#b91c1c}
-@media(max-width:400px){.mgrid{grid-template-columns:1fr}.odds b{font-size:15px}.ball{width:33px;height:33px;font-size:14px}.tag{width:40px}}
+.oddsnote{font-size:12px;color:var(--mut);margin-top:8px}
+#copy{display:block;margin-top:16px;width:100%;padding:10px;font-size:15px;background:#fff;color:var(--navy);border:1px solid var(--navy);border-radius:3px;cursor:pointer;font-family:inherit}
+#copy:hover{background:var(--soft)}
+.info{font-size:12px;color:var(--mut);margin-top:14px;border-top:1px solid var(--line2);padding-top:10px}
+.tip{font-size:13px;color:#334155;background:var(--soft);border-left:3px solid var(--navy);padding:6px 10px;margin-top:12px}
+details{font-size:13px;color:#334155}
+summary{cursor:pointer;color:var(--navy);padding:4px 0}
+.wl{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-variant-numeric:tabular-nums;font-size:13px;margin-top:4px}
+/* 綁定 */
+.grp{border:1px solid var(--line);border-radius:3px;margin:10px 0;background:#fff}
+.grp>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--soft);font-weight:700;font-size:14px;color:var(--navy)}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary>span:first-child::before{content:"▶";font-size:10px;margin-right:8px}
+.grp[open]>summary>span:first-child::before{content:"▼"}
+.grp[open]>summary{border-bottom:1px solid var(--line)}
+.grp>.bitem{margin:10px}
+.bitem{border:1px solid var(--line2);border-radius:3px;padding:10px;background:#fafcff}
+.bitem+.bitem{margin-top:0}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#334155;margin-bottom:8px}
+.brm,#bref{font-size:13px;background:#fff;color:var(--red);border:1px solid var(--red);border-radius:3px;padding:2px 8px;cursor:pointer;font-family:inherit;flex:none}
+#bref{display:block;color:var(--navy);border-color:var(--navy);padding:9px;width:100%;margin-top:12px;font-size:14px}
+.blog{font-size:12px;color:#475569;margin-top:8px;line-height:1.7}
+.gain{color:var(--green)}.loss{color:var(--red)}
+.note{font-size:12px;color:#475569;text-align:center;margin-top:16px}
+.err{color:var(--red)}
+@media(max-width:400px){.mgrid{grid-template-columns:1fr}.ball{width:33px;height:33px;font-size:13px}.tag{width:40px}}
 </style>
 </head>
 <body>
@@ -114,7 +117,7 @@ summary{cursor:pointer;color:#1e3a8a;padding:4px 0}
 
 <div class="card">
 <div class="step">設定期數與玩法</div>
-<div class="opts" style="margin-top:0">
+<div class="opts">
 <label>參考期數 <select id="periods"></select></label>
 <label id="setsBox">推薦組數 <select id="sets"></select></label>
 </div>
@@ -308,7 +311,7 @@ function addBound(e){
   return saveBound(list)?"":"此瀏覽器無法儲存（可能是無痕模式）。";
 }
 function bindSet(i){if(!lastSets)return "";const s=lastSets.sets[i];return addBound({type:"normal",game:lastSets.game,k:lastSets.k,nums:s.t,cap:s.cap,term:lastSets.term})}
-function bindSuper(i){if(!lastSuper)return "";return addBound({type:"super",game:"bingo",k:1,nums:[lastSuper.nums[i]],cap:lastSuper.cap,term:lastSuper.term})}
+function bindSuper(i){if(!lastSuper||lastSuper.nums[i]==null)return "";return addBound({type:"super",game:"bingo",k:1,nums:[lastSuper.nums[i]],cap:lastSuper.cap,term:lastSuper.term})}
 function bindWheel(){if(!lastWheel)return "";return addBound({type:"wheel",game:"lotto",k:6,nums:lastWheel.pool,cap:lastWheel.cap,term:lastWheel.term})}
 // 單期結果：hn 命中的號碼、hit 命中數、win 中獎注數、amt 金額
 function evalEntry(b,d){
@@ -331,14 +334,19 @@ async function refreshBound(fetchAgain){
   if(keep.length!==list.length)saveBound(keep);
   renderBound(keep);
 }
+const openG=new Set();
+function gk(b){const t=typeOf(b);return t==="super"?"賓果 超級獎號":t==="wheel"?"大樂透 包牌":b.game==="bingo"?"賓果 "+b.k+" 星":b.game==="lotto"?"大樂透":"今彩539"}
+function gorder(k){const m=k.match(/^賓果 (\d+) 星/);return m?+m[1]:k==="賓果 超級獎號"?20:k==="大樂透"?30:k==="大樂透 包牌"?31:40}
 function renderBound(list,msg){
   const el=$("boundCard");
   if(!list.length){el.style.display="none";return}
   el.style.display="block";
-  let h=`<div class="step">我的綁定號碼</div><div class="hint">一般號碼、超級獎號、包牌都可以綁定。綁定的號碼會保留設定的期數，開滿後再多開一期就自動清除。資料只存在這個瀏覽器。金額為稅前，一般組只計一般中獎獎金。</div><div id="boundMsg" class="hint">${msg||""}</div>`;
-  h+=list.map(b=>{
-    const t=typeOf(b),ds=boundDraws[b.game],per=perPeriod(b),full=per*b.N;
+  let h=`<div class="step">我的綁定號碼</div><div class="hint">號碼保留 10～20 期，開滿後自動清除。資料只存在這個瀏覽器，金額為稅前。</div><div id="boundMsg" class="hint">${msg||""}</div>`;
+  let sumSpent=0,sumPrize=0,sumFull=0,noData=0;
+  const items=list.map(b=>{
+    const t=typeOf(b),ds=boundDraws[b.game],per=perPeriod(b),full=per*b.N;sumFull+=full;let eS=0,eP=0;
     const gname=GAMES[b.game].name+(t==="super"?" 超級獎號":t==="wheel"?" 包牌 "+b.nums.length+" 顆（"+nTickets(b)+" 注）":b.game==="bingo"?" "+b.k+" 星":"");
+    const hname=t==="wheel"?"包牌 "+b.nums.length+" 顆（"+nTickets(b)+" 注）　":"";
     const unit=t==="wheel"?`每期 ${nTickets(b)} 注 × ${PRICE[b.game]} 元 = ${money(per)}`:`每期 ${per} 元`;
     let head,balls,log="",box="";
     if(ds){
@@ -346,8 +354,8 @@ function renderBound(list,msg){
       const after=all.slice(0,b.N),c=all.length,rem=Math.max(0,b.N-c);
       const hitSet=new Set();let mx=0,win=0,prize=0,unk=0;
       const rows=after.map(d=>{const e=evalEntry(b,d);e.hn.forEach(n=>hitSet.add(n));mx=Math.max(mx,e.hit);if(e.win)win++;prize+=e.amt;unk+=e.unk;return {d,e}});
-      const spent=per*after.length,net=prize-spent;
-      head=`${gname}　綁定於 ${b.date}　${rem>0?"還剩 "+rem+" 期":"已開滿 "+b.N+" 期，下次更新時清除"}`;
+      const spent=per*after.length,net=prize-spent;sumSpent+=spent;sumPrize+=prize;eS=spent;eP=prize;
+      head=`${hname}綁定於 ${b.date}　${rem>0?"還剩 "+rem+" 期":"已開滿 "+b.N+" 期，下次更新時清除"}`;
       balls=b.nums.map(n=>`<span class="ball ${t==="super"?"star":hitSet.has(n)?"hit":""}">${pad(n)}</span>`).join("");
       box=tb(["預計花費（"+b.N+" 期）","已中獎金","目前損益"],[money(full),money(prize),`<span class="${net>=0?"gain":"loss"}">${net>0?"+":""}${money(net)}</span>`])+`<div class="cap">${unit} × ${b.N} 期 = ${money(full)}；已開 ${after.length} 期，已花 ${money(spent)}${unk?"；有 "+unk+" 次中獎但該期官方無人中此獎，金額未計入":""}</div>`;
       const sum=t==="super"?`已開 ${after.length} 期｜命中 ${win} 期`:`已開 ${after.length} 期｜單期最多命中 ${mx} 顆｜有獎 ${win} 期`;
@@ -356,15 +364,20 @@ function renderBound(list,msg){
       {const bs=new Set(best&&best.e.hit>0?best.e.hn:[]);balls=b.nums.map(n=>`<span class="ball ${t==="super"?"star":bs.has(n)?"hit":""}">${pad(n)}</span>`).join("")}
       log=after.length?`<div class="blog">${sum}<br>${best.e.hit>0?"命中最多：<b>"+ln(best)+"</b>":"目前尚未命中"}</div><details><summary>看全部 ${after.length} 期</summary><div class="blog">${rows.slice().reverse().map(ln).join("<br>")}</div></details>`:`<div class="blog">綁定後還沒有新的開獎。</div>`;
     }else{
-      head=`${gname}　綁定於 ${b.date}　保留 ${b.N} 期`;
+      noData++;
+      head=`${hname}綁定於 ${b.date}　保留 ${b.N} 期`;
       balls=b.nums.map(n=>`<span class="ball ${t==="super"?"star":""}">${pad(n)}</span>`).join("");
       box=`<div class="cap">${unit} × ${b.N} 期 = ${money(full)}</div>`;
       log=`<div class="blog">尚未取得開獎資料，請按「更新結果」。</div>`;
     }
-    return `<div class="bitem"><div class="bhead"><span>${head}</span><button class="brm" data-id="${b.id}">移除</button></div><div class="balls">${balls}</div><div class="cap">${b.cap}</div>${box}${log}</div>`;
-  }).join("");
-  const tp=list.reduce((a,b)=>a+perPeriod(b)*b.N,0);
-  h+=`<div class="oddsnote">全部綁定若都買滿：${money(tp)}（${list.length} 組）</div><button id="bref">更新結果</button>`;
+    return {gkey:gk(b),eS,eP,html:`<div class="bitem"><div class="bhead"><span>${head}</span><button class="brm" data-id="${b.id}">移除</button></div><div class="balls">${balls}</div><div class="cap">${b.cap}</div>${box}${log}</div>`};
+  });
+  const groups=[];
+  items.forEach(it=>{let g=groups.find(x=>x.k===it.gkey);if(!g)groups.push(g={k:it.gkey,n:0,s:0,p:0,html:""});g.n++;g.s+=it.eS;g.p+=it.eP;g.html+=it.html});
+  groups.sort((x,y)=>gorder(x.k)-gorder(y.k));
+  const itemsHtml=groups.map(g=>{const n=g.p-g.s;return `<details class="grp" data-g="${g.k}" ${openG.has(g.k)?"open":""}><summary><span>${g.k}（${g.n} 組）</span><span class="${n>=0?"gain":"loss"}">損益 ${n>0?"+":""}${money(n)}</span></summary>${g.html}</details>`}).join("");
+  const sumNet=sumPrize-sumSpent;
+  h+=`<div class="sec">全部綁定總結算（${list.length} 組）</div>`+tb(["已花費","已中獎金","總盈虧"],[money(sumSpent),money(sumPrize),`<span class="${sumNet>=0?"gain":"loss"}">${sumNet>0?"+":""}${money(sumNet)}</span>`])+`<div class="oddsnote">只計已開出的期數；若全部都買滿保留期數，總花費為 ${money(sumFull)}。${noData?" 有 "+noData+" 組尚未取得開獎資料，未計入。":""}</div>`+itemsHtml+`<button id="bref">更新結果</button>`;
   el.innerHTML=h;
 }
 
@@ -431,7 +444,7 @@ async function run(){
         // 超級獎號：當期最後開出的那一顆，用同樣的玩法各挑 1 顆（一定會加入「超級獎號熱門」參考）
         const ssel=sel.some(m=>m.id==="bull")?sel:sel.concat(METHODS.filter(m=>m.id==="bull"));
         const sSeen=new Set(),sp=[];
-        for(let i=0;i<3;i++){const t=genCross(1,ssel,c,sSeen);if(t){sSeen.add(t.join());sp.push(t[0])}}
+        for(let i=0;i<1;i++){const t=genCross(1,ssel,c,sSeen);if(t){sSeen.add(t.join());sp.push(t[0])}}
         const recent=draws.slice(0,8).map(d=>d.bull).filter(x=>x>=1);
         h+=`<div class="sec">超級獎號預測</div><div class="supers">${sp.map((x,i)=>`<div class="sbox"><span class="ball star">${pad(x)}</span><button class="bind bindS" data-s="${i}">綁定</button></div>`).join("")}</div>`+
           `<div class="oddsnote">超級獎號是每期最後開出的那 1 顆，每顆機率 1／80。中獎 1,200 元（單價以每注 25 元計）。<br>最近 ${recent.length} 期：${recent.map(pad).join("、")}</div>`;
@@ -509,10 +522,12 @@ $("out").onclick=e=>{const b=e.target;if(!b.classList||!b.classList.contains("bi
   const err=S?bindSuper(+b.dataset.s):W?bindWheel():bindSet(+b.dataset.i);
   if(err){alert(err);return}
   b.textContent="已綁定";b.classList.add("done");
+  {const L=loadBound();if(L.length)openG.add(gk(L[L.length-1]))}
   const g=S?"bingo":W?"lotto":(lastSets&&lastSets.game);
   refreshBound(!boundDraws[g]);
 };
 $("out").onchange=e=>{if(e.target.id==="keepN")keepN=+e.target.value};
+$("boundCard").addEventListener("toggle",e=>{const d=e.target;if(d.classList&&d.classList.contains("grp")){d.open?openG.add(d.dataset.g):openG.delete(d.dataset.g)}},true);
 $("boundCard").onclick=e=>{const b=e.target;if(b.classList.contains("brm")){saveBound(loadBound().filter(x=>x.id!==b.dataset.id));refreshBound(false)}else if(b.id==="bref")refreshBound(true)};
 comboUi();setGame("bingo");refreshBound(true);
 </script>
