@@ -886,7 +886,7 @@ function renderHeatmap(){
 }
 
 /* ---------- 綁定號碼（依期數保留 10～20 期，開滿後自動清除） ---------- */
-const LS="bingo_bound_v1",MAXB=12;
+const LS="bingo_bound_v1";
 let lastSets=null,lastSuper=null,lastWheel=null,keepN=10;
 const boundDraws={};
 function loadBound(){try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return []}}
@@ -923,7 +923,6 @@ function keepBar(){
 }
 function addBound(e){
   const list=loadBound();
-  if(list.length>=MAXB)return "最多只能綁定 "+MAXB+" 組，請先到「我的綁定」移除舊的。";
   if(list.some(b=>typeOf(b)===e.type&&b.game===e.game&&b.term===e.term&&b.k===e.k&&b.nums.join()===e.nums.join()))return "這組已經綁定過了。";
   const t=twNow();
   const dt=t.mo+"/"+t.d+" "+pad2(t.h)+":"+pad2(t.mi);
