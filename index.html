@@ -33,7 +33,13 @@ select{width:100%;font-size:15px;padding:7px 8px;border:1px solid #94a3b8;border
 .presets button{font-size:13px;padding:5px 12px;background:#fff;color:var(--navy);border:1px solid var(--navy);border-radius:3px;cursor:pointer;font-family:inherit}
 .presets button.on{background:var(--navy);color:#fff}
 .sumline{font-size:13px;color:#334155;background:var(--soft);border-left:3px solid var(--navy);padding:6px 10px;margin:10px 0 4px}
-#custom summary{font-size:14px;color:var(--navy);padding:6px 0}
+#custom{margin-top:10px}
+#custom>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border:1px solid var(--navy);border-radius:3px;background:#fff;color:var(--navy);font-size:15px;font-weight:700;cursor:pointer}
+#custom>summary::-webkit-details-marker{display:none}
+#custom>summary::after{content:"展開 ▼";font-size:13px;font-weight:400;background:var(--navy);color:#fff;padding:2px 10px;border-radius:3px}
+#custom[open]>summary::after{content:"收合 ▲"}
+#custom>summary:hover{background:var(--soft)}
+#custom[open]>summary{margin-bottom:8px}
 .selbar{text-align:right;margin:2px 0}
 .selbar button{font-size:13px;background:none;border:0;color:#1d4ed8;cursor:pointer;padding:0 4px;font-family:inherit;text-decoration:underline}
 .gt{font-size:13px;font-weight:700;color:var(--navy);margin:12px 0 6px}
@@ -129,7 +135,7 @@ summary{cursor:pointer;color:var(--navy);padding:4px 0}
 <div class="hd">選擇玩法</div>
 <div class="presets" id="presets"></div>
 <div class="sumline" id="sumLine"></div>
-<details id="custom"><summary>自訂玩法（可複選，點開調整）</summary>
+<details id="custom"><summary>自訂玩法（可複選）</summary>
 <div class="selbar"><button id="selAll">全選</button><button id="selNone">清除</button></div>
 <div id="mgrid"></div>
 </details>
