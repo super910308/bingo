@@ -78,6 +78,7 @@ summary{cursor:pointer;color:#1e3a8a;padding:4px 0}
 #bref{color:#1e3a8a;border-color:#1e3a8a;height:auto;padding:8px;width:100%;margin-top:4px}
 .blog{font-size:12px;color:#475569;margin-top:6px;line-height:1.7}
 .ball.hit{background:#1e3a8a;color:#fff}
+.gain{color:#15803d}.loss{color:#b91c1c}
 @media(max-width:400px){.mgrid{grid-template-columns:1fr}.odds b{font-size:15px}.ball{width:33px;height:33px;font-size:14px}.tag{width:40px}}
 </style>
 </head>
@@ -214,7 +215,8 @@ async function fetchMonth(g,ym){
   const ep=g==="lotto"?"Lotto649Result":"Daily539Result";
   const c=await getJson(BASE+ep+"?period&month="+ym+"&endMonth="+ym+"&pageNum=1&pageSize=200");
   const arr=(g==="lotto"?c.lotto649Res:c.daily539Res)||[];
-  return arr.map(x=>({term:x.period,nums:(x.drawNumberSize||[]).slice(0,GAMES[g].D).map(Number)})).filter(d=>d.nums.length===GAMES[g].D);
+  const pz=x=>({j:x.jackpotAssign?.perPrize,s2:x.secondAssign?.perPrize,t3:x.thirdAssign?.perPrize,f4:x.fourthAssign?.perPrize,v5:x.fifthAssign?.perPrize,s6:x.sixthAssign?.perPrize,s7:x.seventhAssign?.perPrize,n:x.normalAssign?.perPrize});
+  return arr.map(x=>({term:x.period,nums:(x.drawNumberSize||[]).slice(0,GAMES[g].D).map(Number),special:g==="lotto"?Number((x.drawNumberSize||[])[6]):0,prz:g==="lotto"?pz(x):null})).filter(d=>d.nums.length===GAMES[g].D);
 }
 async function load(need,g=key,prog){
   prog=prog||(t=>{$("msg").textContent=t});
@@ -260,11 +262,17 @@ let keepN=10,lastSets=null;
 const boundDraws={};
 function loadBound(){try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return []}}
 function saveBound(a){try{localStorage.setItem(LS,JSON.stringify(a));return true}catch(e){return false}}
-function hitsOk(b,h){
-  if(b.game==="bingo")return BP[b.k].some(x=>x[0]===h);
-  if(b.game==="d539")return h>=2;
-  return h>=3;
+const T539={2:50,3:300,4:20000,5:8000000};
+// 回傳 {win 是否有獎, amt 金額(稅前), unk 有獎但該期無人中此獎、金額未知}
+function prizeOf(b,d,h){
+  if(b.game==="bingo"){const r=BP[b.k].find(x=>x[0]===h);return {win:!!r,amt:r?r[1]:0,unk:false}}
+  if(b.game==="d539"){const a=T539[h]||0;return {win:a>0,amt:a,unk:false}}
+  const sp=!!d.special&&b.nums.includes(d.special),z=d.prz||{};let key=null;
+  if(h===6)key="j";else if(h===5)key=sp?"s2":"t3";else if(h===4)key=sp?"f4":"v5";else if(h===3)key=sp?"s6":"n";else if(h===2&&sp)key="s7";
+  if(!key)return {win:false,amt:0,unk:false};
+  const a=z[key]||0;return {win:true,amt:a,unk:!a};
 }
+const money=n=>(n<0?"-":"")+Math.abs(n).toLocaleString()+" 元";
 function bindSet(i){
   if(!lastSets)return "";
   const list=loadBound();
@@ -293,26 +301,31 @@ function renderBound(list,msg){
   const el=$("boundCard");
   if(!list.length){el.style.display="none";return}
   el.style.display="block";
-  let h=`<div class="step">我的綁定號碼</div><div class="hint">綁定的號碼會保留設定的期數，開滿後再多開一期就自動清除。資料只存在這個瀏覽器。</div><div id="boundMsg" class="hint">${msg||""}</div>`;
+  let h=`<div class="step">我的綁定號碼</div><div class="hint">綁定的號碼會保留設定的期數，開滿後再多開一期就自動清除。資料只存在這個瀏覽器。金額為稅前，且只計一般中獎獎金。</div><div id="boundMsg" class="hint">${msg||""}</div>`;
   h+=list.map(b=>{
-    const ds=boundDraws[b.game];let head,balls,log="";
+    const ds=boundDraws[b.game];let head,balls,log="",money3="";
     const gname=GAMES[b.game].name+(b.game==="bingo"?" "+b.k+" 星":"");
+    const price=PRICE[b.game],full=price*b.N;
     if(ds){
       const all=ds.filter(d=>d.term>b.term).sort((x,y)=>x.term-y.term);
       const after=all.slice(0,b.N),c=all.length,rem=Math.max(0,b.N-c);
-      const set=new Set(b.nums),hitSet=new Set();let tot=0,mx=0,win=0;
-      const rows=after.map(d=>{const hs=d.nums.filter(n=>set.has(n));hs.forEach(n=>hitSet.add(n));tot+=hs.length;mx=Math.max(mx,hs.length);const w=hitsOk(b,hs.length);if(w)win++;return {d,hs,w}});
+      const set=new Set(b.nums),hitSet=new Set();let tot=0,mx=0,win=0,prize=0,unk=0;
+      const rows=after.map(d=>{const hs=d.nums.filter(n=>set.has(n));hs.forEach(n=>hitSet.add(n));tot+=hs.length;mx=Math.max(mx,hs.length);const p=prizeOf(b,d,hs.length);if(p.win)win++;prize+=p.amt;if(p.unk)unk++;return {d,hs,p}});
+      const spent=price*after.length,net=prize-spent;
       head=`${gname}　綁定於 ${b.date}　${rem>0?"還剩 "+rem+" 期":"已開滿 "+b.N+" 期，下次更新時清除"}`;
       balls=b.nums.map(n=>`<span class="ball ${hitSet.has(n)?"hit":""}">${pad(n)}</span>`).join("");
-      log=after.length?`<div class="blog">已開 ${after.length} 期｜累計命中 ${tot} 顆｜單期最多 ${mx} 顆｜有獎 ${win} 期<br>`+rows.slice(-5).reverse().map(r=>`第 ${r.d.term} 期：命中 ${r.hs.length} 顆${r.hs.length?"（"+r.hs.map(pad).join(" ")+"）":""}${r.w?" ★有獎":""}`).join("<br>")+`</div>`:`<div class="blog">綁定後還沒有新的開獎。</div>`;
+      money3=`<div class="odds" style="margin-top:8px"><div><span>預計花費（${b.N} 期）</span><b>${money(full)}</b></div><div><span>已中獎金</span><b>${money(prize)}</b></div><div><span>目前損益</span><b class="${net>=0?"gain":"loss"}">${net>0?"+":""}${money(net)}</b></div></div><div class="cap">每期 ${price} 元 × ${b.N} 期 = ${money(full)}；已開 ${after.length} 期，已花 ${money(spent)}${unk?"；有 "+unk+" 期中獎但該期官方無人中此獎，金額未計入":""}</div>`;
+      log=after.length?`<div class="blog">已開 ${after.length} 期｜累計命中 ${tot} 顆｜單期最多 ${mx} 顆｜有獎 ${win} 期<br>`+rows.slice(-5).reverse().map(r=>`第 ${r.d.term} 期：命中 ${r.hs.length} 顆${r.hs.length?"（"+r.hs.map(pad).join(" ")+"）":""}${r.p.win?" ★中 "+(r.p.amt?money(r.p.amt):"（金額未知）"):""}`).join("<br>")+`</div>`:`<div class="blog">綁定後還沒有新的開獎。</div>`;
     }else{
       head=`${gname}　綁定於 ${b.date}　保留 ${b.N} 期`;
       balls=b.nums.map(n=>`<span class="ball">${pad(n)}</span>`).join("");
+      money3=`<div class="cap">每期 ${price} 元 × ${b.N} 期 = ${money(full)}</div>`;
       log=`<div class="blog">尚未取得開獎資料，請按「更新結果」。</div>`;
     }
-    return `<div class="bitem"><div class="bhead"><span>${head}</span><button class="brm" data-id="${b.id}">移除</button></div><div class="balls">${balls}</div><div class="cap">${b.cap}</div>${log}</div>`;
+    return `<div class="bitem"><div class="bhead"><span>${head}</span><button class="brm" data-id="${b.id}">移除</button></div><div class="balls">${balls}</div><div class="cap">${b.cap}</div>${money3}${log}</div>`;
   }).join("");
-  h+=`<button id="bref">更新結果</button>`;
+  const tp=list.reduce((a,b)=>a+PRICE[b.game]*b.N,0);
+  h+=`<div class="oddsnote">全部綁定若都買滿：${money(tp)}（${list.length} 組）</div><button id="bref">更新結果</button>`;
   el.innerHTML=h;
 }
 
