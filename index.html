@@ -353,6 +353,7 @@ function renderBound(list,msg){
       const sum=t==="super"?`已開 ${after.length} 期｜命中 ${win} 期`:`已開 ${after.length} 期｜單期最多命中 ${mx} 顆｜有獎 ${win} 期`;
       const ln=r=>`第 ${r.d.term} 期：${r.e.txt}${r.e.win?" ★中 "+(r.e.amt?money(r.e.amt):"（金額未知）"):""}`;
       let best=null;rows.forEach(r=>{if(!best||r.e.hit>best.e.hit||(r.e.hit===best.e.hit&&r.e.amt>=best.e.amt))best=r});
+      {const bs=new Set(best&&best.e.hit>0?best.e.hn:[]);balls=b.nums.map(n=>`<span class="ball ${t==="super"?"star":bs.has(n)?"hit":""}">${pad(n)}</span>`).join("")}
       log=after.length?`<div class="blog">${sum}<br>${best.e.hit>0?"命中最多：<b>"+ln(best)+"</b>":"目前尚未命中"}</div><details><summary>看全部 ${after.length} 期</summary><div class="blog">${rows.slice().reverse().map(ln).join("<br>")}</div></details>`:`<div class="blog">綁定後還沒有新的開獎。</div>`;
     }else{
       head=`${gname}　綁定於 ${b.date}　保留 ${b.N} 期`;
