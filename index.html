@@ -69,6 +69,15 @@ summary{cursor:pointer;color:#1e3a8a;padding:4px 0}
 .wl{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 12px;font-variant-numeric:tabular-nums;font-size:13px;margin-top:4px}
 .note{font-size:12px;color:#475569;margin-top:14px}
 .err{color:#b91c1c}
+.bind{flex:none;align-self:center;font-size:13px;padding:5px 9px;background:#fff;color:#1e3a8a;border:1px solid #1e3a8a;border-radius:2px;cursor:pointer;font-family:inherit}
+.bind.done{background:#e2e8f0;color:#475569;border-color:#94a3b8;cursor:default}
+.bindbar{font-size:13px;color:#475569;margin:4px 0}
+.bitem{border:1px solid #cbd5e1;border-radius:2px;padding:10px;margin:8px 0;background:#f8fafc}
+.bhead{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#334155;margin-bottom:6px}
+.brm,#bref{font-size:13px;background:#fff;color:#b91c1c;border:1px solid #b91c1c;border-radius:2px;padding:2px 8px;cursor:pointer;font-family:inherit;flex:none;height:26px}
+#bref{color:#1e3a8a;border-color:#1e3a8a;height:auto;padding:8px;width:100%;margin-top:4px}
+.blog{font-size:12px;color:#475569;margin-top:6px;line-height:1.7}
+.ball.hit{background:#1e3a8a;color:#fff}
 @media(max-width:400px){.mgrid{grid-template-columns:1fr}.odds b{font-size:15px}.ball{width:33px;height:33px;font-size:14px}.tag{width:40px}}
 </style>
 </head>
@@ -111,6 +120,8 @@ summary{cursor:pointer;color:#1e3a8a;padding:4px 0}
 </div>
 
 <div class="card" id="out" style="display:none"></div>
+
+<div class="card" id="boundCard" style="display:none"></div>
 
 <div class="note">注意：每期開獎都是隨機的，沒有任何方法能保證中獎，以上僅供參考，請量力而為。</div>
 </div>
@@ -203,21 +214,22 @@ async function fetchMonth(g,ym){
   const ep=g==="lotto"?"Lotto649Result":"Daily539Result";
   const c=await getJson(BASE+ep+"?period&month="+ym+"&endMonth="+ym+"&pageNum=1&pageSize=200");
   const arr=(g==="lotto"?c.lotto649Res:c.daily539Res)||[];
-  return arr.map(x=>({term:x.period,nums:(x.drawNumberSize||[]).slice(0,D).map(Number)})).filter(d=>d.nums.length===D);
+  return arr.map(x=>({term:x.period,nums:(x.drawNumberSize||[]).slice(0,GAMES[g].D).map(Number)})).filter(d=>d.nums.length===GAMES[g].D);
 }
-async function load(need){
+async function load(need,g=key,prog){
+  prog=prog||(t=>{$("msg").textContent=t});
   const draws=[],d=new Date();
-  if(key==="bingo"){
+  if(g==="bingo"){
     for(let i=0;i<60&&draws.length<need;i++){
-      $("msg").textContent="正在讀取開獎資料… 已取得 "+draws.length+" 期";
+      prog("正在讀取開獎資料… 已取得 "+draws.length+" 期");
       draws.push(...await fetchDay(d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())));
       d.setDate(d.getDate()-1);
     }
   }else{
     d.setDate(1);
     for(let i=0;i<48&&draws.length<need;i++){
-      $("msg").textContent="正在讀取開獎資料… 已取得 "+draws.length+" 期";
-      draws.push(...await fetchMonth(key,d.getFullYear()+"-"+pad(d.getMonth()+1)));
+      prog("正在讀取開獎資料… 已取得 "+draws.length+" 期");
+      draws.push(...await fetchMonth(g,d.getFullYear()+"-"+pad(d.getMonth()+1)));
       d.setMonth(d.getMonth()-1);
     }
   }
@@ -241,6 +253,68 @@ function rtpText(k){
 }
 function combos(arr,r){const out=[];(function f(s,c){if(c.length===r){out.push(c.slice());return}for(let i=s;i<arr.length;i++){c.push(arr[i]);f(i+1,c);c.pop()}})(0,[]);return out}
 const pct=p=>p>=0.1?(p*100).toFixed(0)+"%":p>=0.01?(p*100).toFixed(1)+"%":(p*100).toFixed(2)+"%";
+
+/* ---------- 綁定號碼（存在此瀏覽器，開滿期數後自動清除） ---------- */
+const LS="bingo_bound_v1",MAXB=10;
+let keepN=10,lastSets=null;
+const boundDraws={};
+function loadBound(){try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return []}}
+function saveBound(a){try{localStorage.setItem(LS,JSON.stringify(a));return true}catch(e){return false}}
+function hitsOk(b,h){
+  if(b.game==="bingo")return BP[b.k].some(x=>x[0]===h);
+  if(b.game==="d539")return h>=2;
+  return h>=3;
+}
+function bindSet(i){
+  if(!lastSets)return "";
+  const list=loadBound();
+  if(list.length>=MAXB)return "最多只能綁定 "+MAXB+" 組，請先移除舊的。";
+  const s=lastSets.sets[i];
+  if(list.some(b=>b.game===lastSets.game&&b.term===lastSets.term&&b.k===lastSets.k&&b.nums.join()===s.t.join()))return "這組已經綁定過了。";
+  const dt=new Date().toLocaleDateString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric"});
+  list.push({id:Date.now()+"-"+i,game:lastSets.game,k:lastSets.k,nums:s.t,cap:s.cap,term:lastSets.term,N:keepN,date:dt});
+  if(!saveBound(list))return "此瀏覽器無法儲存（可能是無痕模式）。";
+  return "";
+}
+async function refreshBound(fetchAgain){
+  let list=loadBound();
+  if(!list.length){renderBound([]);return}
+  if(fetchAgain){
+    renderBound(list,"正在更新開獎結果…");
+    for(const g of [...new Set(list.map(b=>b.game))]){
+      try{boundDraws[g]=await load(22,g,t=>{const e=$("boundMsg");if(e)e.textContent=t})}catch(e){boundDraws[g]=null}
+    }
+  }
+  const keep=list.filter(b=>{const ds=boundDraws[b.game];return !ds||ds.filter(d=>d.term>b.term).length<=b.N});
+  if(keep.length!==list.length)saveBound(keep);
+  renderBound(keep);
+}
+function renderBound(list,msg){
+  const el=$("boundCard");
+  if(!list.length){el.style.display="none";return}
+  el.style.display="block";
+  let h=`<div class="step">我的綁定號碼</div><div class="hint">綁定的號碼會保留設定的期數，開滿後再多開一期就自動清除。資料只存在這個瀏覽器。</div><div id="boundMsg" class="hint">${msg||""}</div>`;
+  h+=list.map(b=>{
+    const ds=boundDraws[b.game];let head,balls,log="";
+    const gname=GAMES[b.game].name+(b.game==="bingo"?" "+b.k+" 星":"");
+    if(ds){
+      const all=ds.filter(d=>d.term>b.term).sort((x,y)=>x.term-y.term);
+      const after=all.slice(0,b.N),c=all.length,rem=Math.max(0,b.N-c);
+      const set=new Set(b.nums),hitSet=new Set();let tot=0,mx=0,win=0;
+      const rows=after.map(d=>{const hs=d.nums.filter(n=>set.has(n));hs.forEach(n=>hitSet.add(n));tot+=hs.length;mx=Math.max(mx,hs.length);const w=hitsOk(b,hs.length);if(w)win++;return {d,hs,w}});
+      head=`${gname}　綁定於 ${b.date}　${rem>0?"還剩 "+rem+" 期":"已開滿 "+b.N+" 期，下次更新時清除"}`;
+      balls=b.nums.map(n=>`<span class="ball ${hitSet.has(n)?"hit":""}">${pad(n)}</span>`).join("");
+      log=after.length?`<div class="blog">已開 ${after.length} 期｜累計命中 ${tot} 顆｜單期最多 ${mx} 顆｜有獎 ${win} 期<br>`+rows.slice(-5).reverse().map(r=>`第 ${r.d.term} 期：命中 ${r.hs.length} 顆${r.hs.length?"（"+r.hs.map(pad).join(" ")+"）":""}${r.w?" ★有獎":""}`).join("<br>")+`</div>`:`<div class="blog">綁定後還沒有新的開獎。</div>`;
+    }else{
+      head=`${gname}　綁定於 ${b.date}　保留 ${b.N} 期`;
+      balls=b.nums.map(n=>`<span class="ball">${pad(n)}</span>`).join("");
+      log=`<div class="blog">尚未取得開獎資料，請按「更新結果」。</div>`;
+    }
+    return `<div class="bitem"><div class="bhead"><span>${head}</span><button class="brm" data-id="${b.id}">移除</button></div><div class="balls">${balls}</div><div class="cap">${b.cap}</div>${log}</div>`;
+  }).join("");
+  h+=`<button id="bref">更新結果</button>`;
+  el.innerHTML=h;
+}
 
 /* ---------- 時間 ---------- */
 let lastText="";
@@ -294,8 +368,9 @@ async function run(){
         else{const m=sel[sets.length%sel.length];const t=m.type==="rule"?randomRule(m,k):fromPool(m,c,k);add(t,m.name)}
       }
       while(sets.length<nSets)add(sample(ALL,k).sort((a,b)=>a-b),"隨機補足");
+      lastSets={game:key,k,term:draws[0].term,sets};
       const pw=winProb(k),n=sets.length,atLeast=1-Math.pow(1-pw,n);
-      h=chips+`<div class="sec">推薦號碼</div>`+sets.map(({t,cap},i)=>`<div class="set ${i===0?"first":""}"><span class="tag">${i===0?"首選":"備選"+i}</span><div style="flex:1"><div class="balls">${t.map(x=>`<span class="ball">${pad(x)}</span>`).join("")}</div><div class="cap">${cap}</div></div></div>`).join("")+
+      h=chips+`<div class="sec">推薦號碼</div><div class="bindbar">想長期保留某組？選保留期數後，按該組右邊的「綁定」：<select id="keepN">${[10,15,20].map(n=>`<option value="${n}" ${n===keepN?"selected":""}>${n} 期</option>`).join("")}</select></div>`+sets.map(({t,cap},i)=>`<div class="set ${i===0?"first":""}"><span class="tag">${i===0?"首選":"備選"+i}</span><div style="flex:1"><div class="balls">${t.map(x=>`<span class="ball">${pad(x)}</span>`).join("")}</div><div class="cap">${cap}</div></div><button class="bind" data-i="${i}">綁定</button></div>`).join("")+
         `<div class="sec">中獎機率與成本</div><div class="odds"><div><span>單組中獎（任一獎）</span><b>${pct(pw)}</b></div><div><span>${n} 組至少中一次</span><b>${pct(atLeast)}</b></div><div><span>花費</span><b>${(n*PRICE[key]).toLocaleString()} 元</b></div></div>`+
         `<div class="oddsnote">組數越多，至少中一次的機率越高，但花費也等比增加。長期每 1 元平均只會拿回 ${rtpText(k)}，多買不會改變這個比例。「中獎」包含最小的獎項，小獎金額常低於成本。</div>`;
       lastText=sets.map(({t,cap},i)=>(i===0?"首選 ":"備選"+i+" ")+t.map(pad).join(" ")+"（"+cap+"）").join("\n");
@@ -363,7 +438,10 @@ $("selNone").onclick=()=>setChecked([]);
 $("combo").onclick=e=>{if(e.target.dataset.v){comboMode=e.target.dataset.v;comboUi()}};
 $("mode").onchange=modeUi;
 $("go").onclick=run;
-comboUi();setGame("bingo");
+$("out").onclick=e=>{const b=e.target;if(b.classList&&b.classList.contains("bind")&&!b.classList.contains("done")){const err=bindSet(+b.dataset.i);if(err){alert(err);return}b.textContent="已綁定";b.classList.add("done");refreshBound(false);if(!Object.keys(boundDraws).length||!boundDraws[lastSets.game])refreshBound(true)}};
+$("out").onchange=e=>{if(e.target.id==="keepN")keepN=+e.target.value};
+$("boundCard").onclick=e=>{const b=e.target;if(b.classList.contains("brm")){saveBound(loadBound().filter(x=>x.id!==b.dataset.id));refreshBound(false)}else if(b.id==="bref")refreshBound(true)};
+comboUi();setGame("bingo");refreshBound(true);
 </script>
 </body>
 </html>
