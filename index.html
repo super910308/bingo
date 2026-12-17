@@ -16,7 +16,12 @@ body{margin:0;background:#dbeafe;color:var(--tx);font-family:"Microsoft JhengHei
 .wrap{max-width:540px;margin:0 auto;padding:12px 12px 170px}
 .appbar{position:sticky;top:0;z-index:15;background:var(--navy);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:11px 16px;padding-top:calc(11px + env(safe-area-inset-top))}
 .appbar .ttl{font-size:18px;font-weight:700}
-.appbar .gname{font-size:13px;color:#dbeafe;background:rgba(255,255,255,.14);padding:2px 8px;border-radius:4px}
+.appbar .rbtn{display:flex;align-items:center;gap:5px;margin-left:12px;min-height:36px;padding:0 11px;font-size:13px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:4px;cursor:pointer;font-family:inherit}
+.appbar .rbtn:active{background:rgba(255,255,255,.3)}
+.appbar .rbtn.spin svg{animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+@media(max-width:380px){.appbar .rbtn span{display:none}.appbar .rbtn{padding:0 10px}}
+.appbar .gname{margin-left:auto;font-size:13px;color:#dbeafe;background:rgba(255,255,255,.14);padding:2px 8px;border-radius:4px}
 .card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px 15px;margin-bottom:12px}
 .step{font-size:16px;font-weight:700;color:var(--tx);margin:0 0 10px;padding-left:10px;border-left:4px solid var(--navy);line-height:1.3;display:flex;justify-content:space-between;align-items:center}
 .step small{font-size:12px;font-weight:400;color:var(--mut)}
@@ -161,6 +166,8 @@ select{font-size:14px;padding:5px 8px;border:1px solid #94a3b8;border-radius:6px
 .slipbtn{border-color:#64748b;color:#334155}
 .slipbtn:hover{background:#f1f5f9}
 .bind:hover{background:var(--soft)}
+.bindall{font-size:13px;font-weight:700;min-height:38px;padding:6px 14px;background:var(--navy);color:#fff;border:1px solid var(--navy);border-radius:4px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.bindall.done{background:#e2e8f0;color:var(--mut);border-color:#94a3b8;cursor:default}
 .bind.done{background:#e2e8f0;color:var(--mut);border-color:#94a3b8;cursor:default}
 .supers{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}
 .sbox{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:#fffbeb}
@@ -218,7 +225,7 @@ summary{cursor:pointer;color:var(--navy);padding:4px 0}
 </style>
 </head>
 <body>
-<div class="appbar"><div class="ttl">選號參考系統</div><div class="gname" id="gameLbl">賓果賓果</div></div>
+<div class="appbar"><div class="ttl">選號參考系統</div><button type="button" id="reloadBtn" class="rbtn" aria-label="重新整理頁面"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span>重新整理</span></button><div class="gname" id="gameLbl">賓果賓果</div></div>
 <div class="wrap">
 
 <section id="tabPick">
@@ -901,7 +908,7 @@ function prizeOf(b,d,h){
   const a=z[k]||0;return {win:true,amt:a,unk:!a};
 }
 const typeOf=b=>b.type||"normal";
-const nTickets=b=>typeOf(b)==="wheel"?combos(b.nums,6).length:1;
+const nTickets=b=>typeOf(b)==="wheel"?combos(b.nums,6).length:typeOf(b)==="super"?b.nums.length:1;
 const perPeriod=b=>nTickets(b)*PRICE[b.game];
 
 function dayOf(b){
@@ -930,12 +937,12 @@ function addBound(e){
   return saveBound(list)?"":"此瀏覽器無法儲存（可能是無痕模式）。";
 }
 function bindSet(i){if(!lastSets)return "";const s=lastSets.sets[i];return addBound({type:"normal",game:lastSets.game,k:lastSets.k,nums:s.t,cap:s.cap,term:lastSets.term})}
-function bindSuper(i){if(!lastSuper||lastSuper.nums[i]==null)return "";return addBound({type:"super",game:"bingo",k:1,nums:[lastSuper.nums[i]],cap:lastSuper.cap,term:lastSuper.term})}
+function bindSuper(){if(!lastSuper||!lastSuper.nums.length)return "";const ns=lastSuper.nums.slice().sort((a,b)=>a-b);return addBound({type:"super",game:"bingo",k:ns.length,nums:ns,cap:lastSuper.cap,term:lastSuper.term})}
 function bindWheel(){if(!lastWheel)return "";return addBound({type:"wheel",game:"lotto",k:6,nums:lastWheel.pool,cap:lastWheel.cap,term:lastWheel.term})}
 
 function evalEntry(b,d){
   const t=typeOf(b),spPrize=getSuperPrize();
-  if(t==="super"){const hit=d.bull===b.nums[0];return {hit:hit?1:0,hn:hit?[b.nums[0]]:[],win:hit?1:0,amt:hit?spPrize:0,unk:0,txt:"超級獎號開 "+pad(d.bull)+(hit?"，命中":"，沒中")}}
+  if(t==="super"){const hit=b.nums.includes(d.bull);return {hit:hit?1:0,hn:hit?[d.bull]:[],win:hit?1:0,amt:hit?spPrize:0,unk:0,txt:"超級獎號開 "+pad(d.bull)+(hit?"，命中":"，沒中")}}
   if(t==="wheel"){
     const set=new Set(d.nums);let win=0,amt=0,unk=0,mx=0;
     combos(b.nums,6).forEach(c=>{const h=c.filter(n=>set.has(n)).length;mx=Math.max(mx,h);const p=prizeOf({game:"lotto",nums:c},d,h);if(p.win)win++;amt+=p.amt;if(p.unk)unk++});
@@ -982,7 +989,7 @@ function renderBound(list,msg){
     const t=typeOf(b),ds=boundDraws[b.game],per=perPeriod(b);let eS=0,eP=0;
     const hname=t==="wheel"?"包牌 "+b.nums.length+" 顆（"+nTickets(b)+" 注）　":"";
     const N=keepOf(b),expTxt="保留 "+N+" 期";
-    const unit=t==="wheel"?`每期 ${nTickets(b)} 注 × ${PRICE[b.game]} 元 = ${money(per)}`:`每期 ${per} 元`;
+    const unit=(t==="wheel"||t==="super")?`每期 ${nTickets(b)} ${t==="super"?"顆":"注"} × ${PRICE[b.game]} 元 = ${money(per)}`:`每期 ${per} 元`;
     let head=`${hname}綁定於 ${b.date}（第 ${b.term} 期後・${expTxt}）`,balls,log="",box="";
     if(ds){
       const allAfter=ds.filter(d=>d.term>b.term).sort((x,y)=>x.term-y.term);
@@ -1175,8 +1182,9 @@ async function run(){
       const recent=draws.slice(0,10).map(d=>d.bull).filter(x=>x>=1);
       const spPrize=getSuperPrize(),rtp=(spPrize/80/PRICE.bingo*100).toFixed(0)+"%";
       h=chips+`<div class="sec"><span>超級獎號推薦</span><small>${isBonus?"加碼獎金 1,500 元":"常態獎金 1,200 元"}</small></div>`+
-        `<div class="bindbar">${keepBar()}</div>`+
-        `<div class="supers">${sp.map((o,i)=>`<div class="sbox"><span class="ball star">${pad(o.n)}</span><span class="bsub">熱${c.s.bull[o.n]}次・${o.sc}%</span><button type="button" class="bind bindS" data-s="${i}">綁定</button></div>`).join("")}</div>`+
+        `<div class="bindbar">${keepBar()}<button type="button" class="bind bindS" data-s="0">綁定這組（${sp.length} 顆）</button></div>`+
+        `<div class="supers">${sp.map((o,i)=>`<div class="sbox"><span class="ball star">${pad(o.n)}</span><span class="bsub">熱${c.s.bull[o.n]}次・${o.sc}%</span></div>`).join("")}</div>`+
+        `<div class="oddsnote">這 ${sp.length} 顆算一組：每期花 ${money(PRICE.bingo*sp.length)}，只要其中任一顆等於當期超級獎號就中獎。</div>`+
         tb(["單顆機率",sp.length+" 顆命中率","每期總花費"],["1／80 (1.25%)",((1-Math.pow(79/80,sp.length))*100).toFixed(2)+"%",money(PRICE.bingo*sp.length)])+
         `<div class="oddsnote">超級獎號為每期第 20 顆開出獎號，單注 ${PRICE.bingo} 元、中獎 ${money(spPrize)}（長期期望回收率 ${rtp}）。<br>最近 ${recent.length} 期開出：${recent.map(pad).join("、")}</div>`;
       lastText="超級獎號 "+spNums.map(pad).join(" ");
@@ -1230,7 +1238,7 @@ async function run(){
       lastSets={game:key,k,term:draws[0].term,sets};
       const pw=winProb(k),n=sets.length,atLeast=1-Math.pow(1-pw,n);
       h=chips+`<div class="sec"><span>推薦號碼（共 ${n} 組）</span><small>${curAlgo==="cross"?"依符合度排序（不是中獎機率）":"各玩法輪流"}</small></div>`+
-        `<div class="bindbar">${keepBar()}</div>`+
+        `<div class="bindbar">${keepBar()}<button type="button" class="bindall">全部綁定</button></div>`+
         sets.map((s,i)=>{
           const ballsHtml=s.t.map(x=>{
             const tg=ballTag(x,c,pinSet);
@@ -1424,6 +1432,7 @@ $("clearPins2").onclick=resetPins;
 
 $("liveRef").onclick=()=>{toast("正在更新最新開獎…");refreshLiveAndHeat(true)};
 $("go").onclick=run;
+$("reloadBtn").onclick=()=>{try{sessionStorage.removeItem(SS_KEY)}catch(e){}$("reloadBtn").classList.add("spin");toast("重新整理中…");setTimeout(()=>location.reload(),250)};
 $("out").addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-kn]");if(!b)return;keepN=+b.dataset.kn;document.querySelectorAll("#out .keepseg button").forEach(x=>x.classList.toggle("on",+x.dataset.kn===keepN));toast("綁定將保留 "+keepN+" 期")});
 
 // 畫單彈窗事件
@@ -1434,6 +1443,26 @@ $("slipCopy").onclick=()=>writeClip(slipCopyStr,$("slipCopy"),"已複製這組")
 
 // 結果區綁定與畫單按鈕代理
 $("out").onclick=e=>{
+  const all=e.target.closest(".bindall");
+  if(all){
+    if(all.classList.contains("done"))return;
+    const btns=[...document.querySelectorAll("#out .bind")].filter(x=>!x.classList.contains("bindW")&&!x.classList.contains("done"));
+    let ok=0,dup=0,bad="";
+    btns.forEach(x=>{
+      const S=x.classList.contains("bindS");
+      const err=S?bindSuper(+x.dataset.s):bindSet(+x.dataset.i);
+      if(!err){ok++;x.textContent="已綁定";x.classList.add("done")}
+      else if(/已經綁定過/.test(err)){dup++;x.textContent="已綁定";x.classList.add("done")}
+      else bad=err;
+    });
+    if(bad){toast(bad);return}
+    all.textContent="已全部綁定";all.classList.add("done");
+    toast(ok?`已綁定 ${ok} 組${dup?`（${dup} 組先前已綁定）`:""}，目前共 ${loadBound().length} 組`:"這批都已經綁定過了");
+    {const L=loadBound();if(L.length)openG.add(gk(L[L.length-1]))}
+    const g=lastSuper&&btns.some(x=>x.classList.contains("bindS"))?"bingo":(lastSets&&lastSets.game);
+    refreshBound(!boundDraws[g]);
+    return;
+  }
   const slip=e.target.closest(".slipbtn");
   if(slip&&slip.dataset.slip!==undefined&&lastSets){
     const idx=+slip.dataset.slip,s=lastSets.sets[idx];
